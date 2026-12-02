@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About Archetype Draft</title>
+<meta name="description" content="What Archetype Draft is, how our team will use it, and what we get out of it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* One-pager: a single readable column with the game's characters, tokens and type. */
+:root{
+  --bg:#EEF0F5; --surface:#FFFFFF; --sunk:#E4E7EF; --ink:#171A2C; --muted:#5A5F76; --line:#D4D8E3;
+  --accent:#2F35C9; --accent-ink:#FFFFFF;
+  --strat:#0B8072; --exec:#B86A00; --infl:#C93A2F; --conn:#6D43B8;
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10121B; --surface:#191C28; --sunk:#222636; --ink:#ECEEF6; --muted:#9CA1B8; --line:#2D3144;
+  --accent:#8D92FF; --accent-ink:#10121B; --strat:#3CC2AE; --exec:#F0A53A; --infl:#FF7A6B; --conn:#B591FF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10121B; --surface:#191C28; --sunk:#222636; --ink:#ECEEF6; --muted:#9CA1B8; --line:#2D3144;
+  --accent:#8D92FF; --accent-ink:#10121B; --strat:#3CC2AE; --exec:#F0A53A; --infl:#FF7A6B; --conn:#B591FF; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 64px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800;line-height:1.02}
+h2{font-size:24px;font-weight:800}
+h3{font-size:16.5px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+
+.hero{display:flex;flex-direction:column;gap:14px;padding-bottom:8px}
+.lineup{display:flex;gap:2px;margin:0 -6px 4px;overflow:hidden}
+.lineup svg{width:clamp(54px,11vw,86px);height:auto;flex:none}
+.lede{font-size:19px;max-width:58ch;color:var(--muted)}
+.lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:9px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.facts b{color:var(--ink)}
+
+section{margin-top:40px;display:flex;flex-direction:column;gap:14px}
+.sec-n{font-family:var(--f-mono);font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+
+.what{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card p{font-size:14.5px;color:var(--muted)}
+.card .tag{font-family:var(--f-mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--d,var(--accent))}
+
+.steps{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;padding:14px 18px;border-top:1px solid var(--line);align-items:start}
+.step:first-child{border-top:0}
+.step .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:13px;background:var(--sunk);color:var(--ink)}
+.step p{font-size:14.5px;color:var(--muted)}
+.step .t{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap;padding-top:3px}
+.step.solo .n{background:var(--accent);color:var(--accent-ink)}
+.legend{font-size:13px;color:var(--muted)}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:-1px}
+
+.benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.benefit{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-items:start}
+.benefit .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:var(--surface);background:var(--d)}
+.benefit p{font-size:14.5px;color:var(--muted)}
+
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{border-radius:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--d)}
+.stat b{display:block;font-family:var(--f-display);font-size:16px}
+.stat span{font-size:12.5px;color:var(--muted)}
+.science{font-size:14.5px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.science ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rule{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rule .ck{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font-size:12px;font-weight:700}
+
+.foot{margin-top:40px;padding:20px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.foot p{font-size:14.5px;color:var(--muted);max-width:52ch}
+
+/* character idle animation, same as the game */
+svg.ch{display:block;overflow:visible}
+.ch .bob{animation:bob 2.6s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.ch .shadow{animation:shadow 2.6s ease-in-out infinite;animation-delay:var(--dl,0s);transform-origin:60px 111px}
+.ch .eyes{animation:blink 4.6s infinite;animation-delay:var(--dl,0s);transform-origin:60px 60px}
+.ch .twinkle{animation:twinkle 1.8s ease-in-out infinite;transform-origin:60px 22px}
+.ch .led{animation:led 1.4s steps(2) infinite}
+.ch .tail{animation:tail 1.9s ease-in-out infinite;transform-origin:82px 88px}
+.ch .flap-l{animation:flapL 1.5s ease-in-out infinite;transform-origin:34px 66px}
+.ch .flap-r{animation:flapR 1.5s ease-in-out infinite;transform-origin:86px 66px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes shadow{50%{transform:scaleX(.8);opacity:.1}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(18deg)}}
+@keyframes led{50%{opacity:.25}}
+@keyframes tail{50%{transform:rotate(12deg)}}
+@keyframes flapL{50%{transform:rotate(14deg)}}
+@keyframes flapR{50%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+
+@media (max-width:720px){
+  .what,.benefits,.rules{grid-template-columns:minmax(0,1fr)}
+  .stats4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step{grid-template-columns:36px minmax(0,1fr)}
+  .step .t{grid-column:2;padding-top:0}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="lineup" aria-hidden="true"><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:0s" role="img" aria-label="Explorer character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><ellipse cx="48" cy="102" rx="9" ry="5" fill="#13816F" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#13816F" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#2EC4A9" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#2EC4A9" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#2EC4A9" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#C4F2E8"/><g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="61" r="3" fill="#23253A"/><circle cx="71" cy="61" r="3" fill="#23253A"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><path d="M54 71 Q60 76 66 71" fill="none" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="37" rx="34" ry="7" fill="#C9A46B" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41 37 C41 18 79 18 79 37 Z" fill="#DDBB82" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="42" y="29" width="36" height="5" fill="#8A6534"/><path d="M84 80 l10 -6 l4 8 l-10 6 Z" fill="#F4E3B0" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M88 79 l4 7" stroke="#23253A" stroke-width="1.5"/></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-0.5s" role="img" aria-label="Unicorn character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><path d="M40 40 L44 24 L52 37 Z" fill="#FF8FC1" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 40 L76 24 L68 37 Z" fill="#FF8FC1" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M33 56 C24 44 32 30 44 32 C43 22 56 20 60 30 C52 30 44 38 41 54 Z" fill="#FF8FC1" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M31 74 C24 66 26 56 33 54 C33 62 35 68 38 72 Z" fill="#A77BFF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="48" cy="102" rx="9" ry="5" fill="#C9528A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#C9528A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#FF8FC1" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#FF8FC1" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#FF8FC1" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#FFDCEB"/><g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="61" r="3" fill="#23253A"/><circle cx="71" cy="61" r="3" fill="#23253A"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><path d="M54 71 Q60 76 66 71" fill="none" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 36 L60 9 L66 36 Z" fill="#FFE08A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M56 30 L64 27 M57 23 L63 20" stroke="#C9A24A" stroke-width="1.6"/><path class="twinkle" d="M80 18 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFD54A" stroke="#23253A" stroke-width="1.2" stroke-linejoin="round"/></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-1s" role="img" aria-label="Robot character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><line x1="60" y1="34" x2="60" y2="20" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle class="led" cx="60" cy="17" r="5" fill="#FF5A4E" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="48" cy="102" rx="9" ry="5" fill="#55607A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#55607A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#8E9AB3" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#8E9AB3" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="12" fill="#8E9AB3" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="39" y="50" width="42" height="20" rx="7" fill="#1C2033" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g class="eyes"><circle cx="51" cy="60" r="4.5" fill="#6EF2FF"/><circle cx="69" cy="60" r="4.5" fill="#6EF2FF"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><rect x="49" y="76" width="22" height="7" rx="2" fill="#DEE3ED" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M55 76 v7 M60 76 v7 M65 76 v7" stroke="#23253A" stroke-width="1.5"/><circle cx="37" cy="42" r="2" fill="#23253A"/><circle cx="83" cy="42" r="2" fill="#23253A"/><rect x="50" y="88" width="20" height="8" rx="3" fill="#55607A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-1.5s" role="img" aria-label="Bear character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><circle cx="38" cy="40" r="10" fill="#A77BFF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="38" cy="40" r="5" fill="#E6D9FF"/><circle cx="82" cy="40" r="10" fill="#A77BFF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="82" cy="40" r="5" fill="#E6D9FF"/><ellipse cx="48" cy="102" rx="9" ry="5" fill="#6A43C4" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#6A43C4" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#A77BFF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#A77BFF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#A77BFF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#E6D9FF"/><g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="61" r="3" fill="#23253A"/><circle cx="71" cy="61" r="3" fill="#23253A"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><ellipse cx="60" cy="71" rx="10" ry="7.5" fill="#E6D9FF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="68" rx="3.8" ry="2.7" fill="#23253A"/><path d="M57 73.5 Q60 76 63 73.5" fill="none" stroke="#23253A" stroke-width="1.8" stroke-linecap="round"/></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-2s" role="img" aria-label="Dragon character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><path d="M82 94 C98 100 106 92 108 82 L114 84 L108 77 L104 84 C101 93 92 96 84 91 Z" fill="#FF7A66" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g class="flap-l"><path d="M34 62 C14 48 4 64 9 78 C15 71 22 75 32 77 Z" fill="#C9483A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><g class="flap-r"><path d="M86 62 C106 48 116 64 111 78 C105 71 98 75 88 77 Z" fill="#C9483A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M42 42 C37 30 39 23 46 18 C46 27 48 33 51 38 Z" fill="#F4E3B0" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78 42 C83 30 81 23 74 18 C74 27 72 33 69 38 Z" fill="#F4E3B0" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 36 L60 26 L66 36 Z" fill="#C9483A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="48" cy="102" rx="9" ry="5" fill="#C9483A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#C9483A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#FF7A66" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#FF7A66" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#FF7A66" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#FFD6CE"/><g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="61" r="3" fill="#23253A"/><circle cx="71" cy="61" r="3" fill="#23253A"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><path d="M54 71 Q60 76 66 71" fill="none" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M49 82 H71 M51 88 H69 M54 94 H66" stroke="#C9483A" stroke-width="2.2" stroke-linecap="round"/><circle cx="57" cy="68" r="1.2" fill="#23253A"/><circle cx="63" cy="68" r="1.2" fill="#23253A"/></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-2.5s" role="img" aria-label="Owl character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><path d="M33 48 L34 20 L52 38 Z" fill="#3E43B8" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M87 48 L86 20 L68 38 Z" fill="#3E43B8" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="48" cy="102" rx="9" ry="5" fill="#3E43B8" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#3E43B8" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#6C72F0" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#6C72F0" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#6C72F0" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#D3D5FF"/><g class="eyes"><circle cx="48" cy="58" r="10" fill="#D3D5FF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="72" cy="58" r="10" fill="#D3D5FF" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="58" r="5" fill="#23253A"/><circle cx="72" cy="58" r="5" fill="#23253A"/><circle cx="50" cy="56" r="1.6" fill="#fff"/><circle cx="74" cy="56" r="1.6" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><path d="M56 66 L64 66 L60 73 Z" fill="#FFB648" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 84 l5 3.5 5-3.5 5 3.5 5-3.5" fill="none" stroke="#3E43B8" stroke-width="2"/><path d="M53 91 l3.5 3 3.5-3 3.5 3 3.5-3" fill="none" stroke="#3E43B8" stroke-width="2"/></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-0.4s" role="img" aria-label="Detective character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><ellipse cx="48" cy="102" rx="9" ry="5" fill="#C47A10" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#C47A10" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#FFB648" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#FFB648" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#FFB648" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#FFE8C2"/><g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="61" r="3" fill="#23253A"/><circle cx="71" cy="61" r="3" fill="#23253A"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><path d="M54 71 Q60 76 66 71" fill="none" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 43 C32 20 88 20 88 43 Z" fill="#B08F60" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M46 25 L50 43 M60 22 V43 M74 25 L70 43 M36 34 H84" stroke="#7A5C34" stroke-width="1.5"/><path d="M38 42 Q60 50 82 42 L85 47 Q60 56 35 47 Z" fill="#8A6D45" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="21" r="3" fill="#8A6D45" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g class="arm-r"><line x1="86" y1="80" x2="80" y2="90" stroke="#23253A" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="72" r="9" fill="#BFE3FF" fill-opacity=".55" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M87 68 q3-3 7-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g></g></svg><svg class="ch" viewBox="0 0 120 120" width="96" height="96" style="--dl:-0.9s" role="img" aria-label="Astronaut character"><ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="#23253A" opacity=".2"/><g class="bob"><rect x="23" y="48" width="74" height="44" rx="10" fill="#D6DCE6" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="48" cy="102" rx="9" ry="5" fill="#4E9128" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="72" cy="102" rx="9" ry="5" fill="#4E9128" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="31" cy="76" rx="6" ry="11" fill="#8BD35A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 31 76)"/><g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="#8BD35A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-18 89 76)"/></g><rect x="30" y="34" width="60" height="68" rx="29" fill="#8BD35A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="87" rx="17" ry="12" fill="#DFF5CF"/><g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="60" r="6" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="61" r="3" fill="#23253A"/><circle cx="71" cy="61" r="3" fill="#23253A"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g><circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><path d="M54 71 Q60 76 66 71" fill="none" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="58" r="31" fill="#BFE3FF" fill-opacity=".28" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41 45 Q47 36 57 33" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/><line x1="80" y1="33" x2="86" y2="21" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle class="led" cx="87" cy="19" r="3.5" fill="#FFD54A" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="50" y="90" width="20" height="9" rx="3" fill="#fff" stroke="#23253A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="55" cy="94.5" r="1.8" fill="#E5484D"/><circle cx="61" cy="94.5" r="1.8" fill="#2EC4A9"/><circle cx="66" cy="94.5" r="1.8" fill="#FFD54A"/></g></svg></div>
+    <div class="eyebrow">For our PM team</div>
+    <h1>Archetype Draft</h1>
+    <p class="lede">A short game that helps a <b>new team learn how each of us works</b>: what we're great at, what drains us, how we act under pressure, and how we can help each other. It ends with a team charter we write together.</p>
+    <div class="facts"><span><b>~7 min</b> on your own</span><span><b>~75 min</b> together</span><span><b>No account</b> needed</span><span><b>Not</b> part of reviews</span></div>
+    <div class="cta"><a class="btn primary" href="./">Open the game</a><a class="btn" href="#how">How we'll use it</a></div>
+  </header>
+
+  <section>
+    <div class="sec-n">01 · WHAT IT IS</div>
+    <h2>A character for how you work, and a map of the team</h2>
+    <div class="what">
+      <div class="card" style="--d:var(--strat)"><span class="tag">YOUR CARD</span><h3>Class, stats and stress mode</h3><p>Two quick rounds give you one of 12 PM archetypes (like the Cartographer or the Driver), four measured stats, and what you turn into under pressure. You pick an animated character for it.</p></div>
+      <div class="card" style="--d:var(--infl)"><span class="tag">THE GAME</span><h3>Play it as a team</h3><p>Guess whose card is whose, then tackle realistic PM scenarios as a party. A surprise "stress event" lets everyone see their pressure habits in a safe, funny way.</p></div>
+      <div class="card" style="--d:var(--conn)"><span class="tag">THE OUTPUT</span><h3>How we work together</h3><p>A team directory (who to ask for what), a guide to working with each person, and a charter with house rules we vote on and promises we sign.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sec-n">02 · HOW TO USE IT</div>
+    <h2>Two parts: a few minutes alone, then one session together</h2>
+    <p class="legend"><span></span>Do these on your own before the session. The rest we'll do together.</p>
+    <div class="steps">
+      <div class="step solo"><div class="n">1</div><div><h3>Take the questionnaire</h3><p>Round 1 is 17 everyday PM situations; pick what you'd <i>actually</i> do. Round 2 is 20 quick statements that measure your stats. Go with your first instinct.</p></div><div class="t">~7 min</div></div>
+      <div class="step solo"><div class="n">2</div><div><h3>Make your card yours and save it</h3><p>Pick a character, rename your class if you like, and add your superpower, kryptonite, signature move and power-up. These four lines are what teammates find most useful. Add your name and save.</p></div><div class="t">~5 min</div></div>
+      <div class="step"><div class="n">3</div><div><h3>Guess who</h3><p>We show each card with the name hidden and guess whose it is. After each reveal, everyone taps the strength they see most in that person.</p></div><div class="t">15 min</div></div>
+      <div class="step"><div class="n">4</div><div><h3>Boss battle</h3><p>Small parties take on a scenario like "the 48-hour launch date". Halfway through, a stress event hits and everyone plays their stress mode for two minutes.</p></div><div class="t">20 min</div></div>
+      <div class="step"><div class="n">5</div><div><h3>Each other</h3><p>Browse the team directory and the guide to each person. Pick any two people to see how you fit and get a starter question for a coffee chat.</p></div><div class="t">10 min</div></div>
+      <div class="step"><div class="n">6</div><div><h3>Team charter</h3><p>See our team's shape, blind spot and pressure pattern. Vote to keep or cut each house rule, then sign with one thing you'll do for the team and one thing you need from it.</p></div><div class="t">30 min</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-n">03 · WHAT WE GET</div>
+    <h2>Why it's worth an hour</h2>
+    <div class="benefits">
+      <div class="benefit" style="--d:var(--strat)"><div class="ic">?</div><div><h3>Know who to ask for what</h3><p>On a new team, the slowest thing is finding the right person. The directory answers that on day one.</p></div></div>
+      <div class="benefit" style="--d:var(--conn)"><div class="ic">♥</div><div><h3>Work with each person the way they work best</h3><p>Each guide says what energizes someone, what drains them, and how to help when they're under pressure.</p></div></div>
+      <div class="benefit" style="--d:var(--exec)"><div class="ic">!</div><div><h3>Get ahead of pressure</h3><p>We'll know whether we tend to go quiet, get loud or over-function in a crunch, and agree in advance what to do about it.</p></div></div>
+      <div class="benefit" style="--d:var(--infl)"><div class="ic">↔</div><div><h3>Cover each other's blind spots</h3><p>See who is strong where you're thin, which pairs click naturally, and which need a simple agreement to work well.</p></div></div>
+      <div class="benefit" style="--d:var(--accent)"><div class="ic">≡</div><div><h3>A shared language</h3><p>"I'm in Bulldozer mode" or "this needs a Finisher" becomes quick, low-stakes shorthand for real conversations.</p></div></div>
+      <div class="benefit" style="--d:var(--strat)"><div class="ic">✓</div><div><h3>Rules we actually chose</h3><p>The charter's house rules are generated from our real mix of people, then kept or cut by vote, so they fit this team.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-n">04 · THE SCIENCE, BRIEFLY</div>
+    <h2>Fun on the surface, research underneath</h2>
+    <div class="stats4">
+      <div class="stat" style="--d:var(--strat)"><b>Strategize</b><span>Openness / intellect</span></div>
+      <div class="stat" style="--d:var(--exec)"><b>Execute</b><span>Conscientiousness</span></div>
+      <div class="stat" style="--d:var(--infl)"><b>Influence</b><span>Extraversion</span></div>
+      <div class="stat" style="--d:var(--conn)"><b>Connect</b><span>Agreeableness</span></div>
+    </div>
+    <div class="science">
+      <ul>
+        <li>Your four stats come from the <a href="https://ipip.ori.org/MiniIPIPKey.htm">Mini-IPIP</a>, a short, public-domain, research-validated Big Five measure, so they can be compared fairly across the team.</li>
+        <li>If your top two classes are nearly tied, the game tells you you're a blend instead of forcing a label.</li>
+        <li>Teammates' views of us often predict work behavior better than our own (<a href="https://pubmed.ncbi.nlm.nih.gov/21038940/">Connelly &amp; Ones, 2010</a>), which is why Guess who asks what strength you see in each other.</li>
+        <li>Psychological safety, the sense that it's safe to speak up and admit mistakes, is the foundation the whole game is built to strengthen (<a href="https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Group_Performance/Edmondson%20Psychological%20safety.pdf">Edmondson, 1999</a>).</li>
+      </ul>
+      <p>The 12 classes are a shared vocabulary, not a diagnosis. The in-game Field guide lists every source and its caveats.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-n">05 · GROUND RULES</div>
+    <h2>What to expect</h2>
+    <div class="rules">
+      <div class="rule"><span class="ck">✓</span><div><b>It's for conversation, not evaluation.</b> Nothing here feeds into performance reviews or staffing decisions.</div></div>
+      <div class="rule"><span class="ck">✓</span><div><b>Be honest, not aspirational.</b> Answer for how you work now. The kryptonite and stress lines are where the real value is.</div></div>
+      <div class="rule"><span class="ck">✓</span><div><b>You stay in control.</b> You can rename your class, switch it, retake the questionnaire, or reset your card at any time.</div></div>
+      <div class="rule"><span class="ck">✓</span><div><b>Who sees what.</b> Your card and charter promises are visible to the team. Strength picks and leadership votes show as totals only.</div></div>
+      <div class="rule"><span class="ck">✓</span><div><b>No sign-up.</b> Just open the link and type your name. Your card is tied to your browser, so use the same one each time.</div></div>
+      <div class="rule"><span class="ck">✓</span><div><b>Keep the link inside the team.</b> Anyone with it can add a card. The organizer can reset the deck between sessions.</div></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><h3>Before our session</h3><p>Take the questionnaire and save your card. It takes about 10 minutes, and the session works best when everyone's card is in.</p></div>
+    <a class="btn primary" href="./">Open the game</a>
+  </footer>
+
+</main>
+</body>
+</html>
