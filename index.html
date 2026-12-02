@@ -525,9 +525,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
       <div class="row">
         <button class="btn" id="sampleBtn">Preview with a sample team</button>
         <button class="btn ghost" data-reset-mine>Reset my card</button>
-        <button class="btn ghost" id="resetDeckBtn" hidden>Reset all cards</button>
-        <button class="btn ghost" id="claimOwnerBtn" hidden>I'm the organizer</button>
-      </div>
+        <button class="btn ghost" id="resetDeckBtn" hidden>Reset all cards</button>      </div>
     </div>
     <div id="resetConfirm" role="status"></div>
     <div id="sampleBanner"></div>
@@ -1284,7 +1282,7 @@ async function castVote(leadId, style){
   try { await db.doc("votes/" + myId).set({picks}); } catch {}
 }
 /* ---------- resets ---------- */
-function renderResetCtl(){ $("#resetDeckBtn").hidden = !(amOwner && db); }
+function renderResetCtl(){ $("#resetDeckBtn").hidden = !(db && (amOwner || (user && user.claimOwner))); }
 function askResetDeck(){
   const n = Object.keys(cards).length, v = Object.keys(votes).length;
   const box = $("#resetConfirm");
@@ -1326,28 +1324,30 @@ function askResetMine(fromDeck){
     else { box.innerHTML = ""; window.scrollTo(0, 0); }
   };
 }
-$("#resetDeckBtn").onclick = askResetDeck;
-/* ---------- self-hosted (Supabase) extras ---------- */
-let myName = "";
-async function setupHosted(){
-  try { const ps = await user.profiles([myId]); myName = (ps[myId] && ps[myId].name) || ""; } catch {}
-  $("#nameWrap").hidden = false; $("#playerName").value = myName;
-  $("#claimOwnerBtn").hidden = amOwner;
-}
-$("#claimOwnerBtn").onclick = () => {
+/* Reset all: organizers go straight to the confirm step; on the hosted version anyone else
+   is asked for the organizer passphrase first (it's remembered on this device afterwards). */
+$("#resetDeckBtn").onclick = () => {
+  if (amOwner || !(user && user.claimOwner)) return askResetDeck();
   const box = $("#resetConfirm");
-  box.innerHTML = `<div class="banner"><span><b>Organizer sign-in.</b> Enter the passphrase you set in Supabase. The organizer can reset all cards.</span>
-    <span class="row"><input type="password" id="ownerPass" autocomplete="off" placeholder="Passphrase" style="max-width:200px"><button class="btn primary small" id="ownerGo">Confirm</button><button class="btn ghost small" id="ownerNo">Cancel</button></span></div>`;
+  box.innerHTML = `<div class="banner"><span><b>Organizer passphrase needed.</b> Only the organizer can reset everyone's cards. Enter the passphrase you set in Supabase.</span>
+    <span class="row"><input type="password" id="ownerPass" autocomplete="off" placeholder="Passphrase" style="max-width:200px" aria-label="Organizer passphrase"><button class="btn primary small" id="ownerGo">Continue</button><button class="btn ghost small" id="ownerNo">Cancel</button></span></div>`;
   $("#ownerNo").onclick = () => box.innerHTML = "";
   const go = async () => {
     const b = $("#ownerGo"); b.disabled = true;
     let ok = false; try { ok = await user.claimOwner($("#ownerPass").value); } catch {}
-    if (ok){ amOwner = true; renderResetCtl(); $("#claimOwnerBtn").hidden = true; box.innerHTML = `<div class="banner"><span>You're the organizer on this device. "Reset all cards" is now available.</span><button class="btn small ghost" id="ownerNo">Dismiss</button></div>`; $("#ownerNo").onclick = () => box.innerHTML = ""; renderDeck(); }
+    if (ok){ amOwner = true; askResetDeck(); }
     else { b.disabled = false; $("#ownerPass").value = ""; $("#ownerPass").placeholder = "Wrong passphrase"; $("#ownerPass").focus(); }
   };
   $("#ownerGo").onclick = go; $("#ownerPass").onkeydown = e => { if (e.key === "Enter") go(); };
   $("#ownerPass").focus();
 };
+/* ---------- self-hosted (Supabase) extras ---------- */
+let myName = "";
+async function setupHosted(){
+  try { const ps = await user.profiles([myId]); myName = (ps[myId] && ps[myId].name) || ""; } catch {}
+  $("#nameWrap").hidden = false; $("#playerName").value = myName;
+  renderResetCtl();
+}
 document.querySelectorAll("[data-reset-mine]").forEach(b => b.onclick = () => askResetMine(!!b.closest("#v-deck")));
 
 function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); }
