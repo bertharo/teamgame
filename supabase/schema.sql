@@ -37,6 +37,15 @@ create table if not exists public.app_secret (
   pass_hash text not null
 );
 
+-- Table privileges for signed-in players. Newer Supabase projects don't grant these on new tables
+-- automatically. Row-level security below still decides which rows each player can touch.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.app_owner to authenticated;
+revoke all on public.app_secret from anon, authenticated;
+revoke all on public.docs, public.profiles, public.app_owner from anon;
+
 alter table public.docs enable row level security;
 alter table public.profiles enable row level security;
 alter table public.app_owner enable row level security;
