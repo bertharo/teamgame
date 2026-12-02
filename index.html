@@ -1,0 +1,1817 @@
+<title>Archetype Draft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a character-creation table. Questionnaire first, then a reveal with the character sheet on the left and the live trading card on the right. */
+:root{
+  --bg:#EEF0F5; --surface:#FFFFFF; --sunk:#E4E7EF; --ink:#171A2C; --muted:#5A5F76; --line:#D4D8E3;
+  --accent:#2F35C9; --accent-ink:#FFFFFF;
+  --strat:#0B8072; --exec:#B86A00; --infl:#C93A2F; --conn:#6D43B8;
+  --ok:#0B8072; --danger:#C93A2F;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10121B; --surface:#191C28; --sunk:#222636; --ink:#ECEEF6; --muted:#9CA1B8; --line:#2D3144;
+  --accent:#8D92FF; --accent-ink:#10121B;
+  --strat:#3CC2AE; --exec:#F0A53A; --infl:#FF7A6B; --conn:#B591FF; --ok:#3CC2AE; --danger:#FF7A6B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10121B; --surface:#191C28; --sunk:#222636; --ink:#ECEEF6; --muted:#9CA1B8; --line:#2D3144;
+  --accent:#8D92FF; --accent-ink:#10121B;
+  --strat:#3CC2AE; --exec:#F0A53A; --infl:#FF7A6B; --conn:#B591FF; --ok:#3CC2AE; --danger:#FF7A6B; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+header.top .sub{max-width:60ch;margin-top:6px;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.live{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:24px;scrollbar-width:none}
+nav.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+nav.tabs .n{font-family:var(--f-mono);font-size:11px;margin-left:6px;color:var(--muted)}
+.enter{animation:enter .35s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,border-color .15s,filter .15s;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ---------- characters ---------- */
+svg.ch{display:block;overflow:visible;max-width:100%}
+.ch .bob{animation:bob 2.6s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.ch .shadow{animation:shadow 2.6s ease-in-out infinite;animation-delay:var(--dl,0s);transform-origin:60px 111px}
+.ch .eyes{animation:blink 4.6s infinite;animation-delay:var(--dl,0s);transform-origin:60px 60px}
+.ch .twinkle{animation:twinkle 1.8s ease-in-out infinite;transform-origin:60px 22px}
+.ch .led{animation:led 1.4s steps(2) infinite}
+.ch .sway{animation:sway 2.2s ease-in-out infinite;transform-origin:62px 32px}
+.ch .tail{animation:tail 1.9s ease-in-out infinite;transform-origin:82px 88px}
+.ch .flutter{animation:sway 1.1s ease-in-out infinite;transform-origin:83px 48px}
+.ch .flap-l{animation:flapL 1.5s ease-in-out infinite;transform-origin:34px 66px}
+.ch .flap-r{animation:flapR 1.5s ease-in-out infinite;transform-origin:86px 66px}
+.ch .arm-r{transform-origin:86px 68px}
+.tcard:hover .ch .arm-r,.ch.wave .arm-r,.pick:hover .ch .arm-r{animation:wave .5s ease-in-out 3}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes shadow{50%{transform:scaleX(.8);opacity:.1}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(18deg)}}
+@keyframes led{50%{opacity:.25}}
+@keyframes sway{50%{transform:rotate(-9deg)}}
+@keyframes tail{50%{transform:rotate(12deg)}}
+@keyframes flapL{50%{transform:rotate(14deg)}}
+@keyframes flapR{50%{transform:rotate(-14deg)}}
+@keyframes wave{50%{transform:rotate(-40deg)}}
+svg.ch.hop{animation:hop .75s cubic-bezier(.3,1.5,.5,1) 2}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(2px) scale(1.08,.9)}45%{transform:translateY(-26px) scale(.95,1.06)}75%{transform:translateY(0) scale(1.04,.96)}}
+
+/* ---------- quiz ---------- */
+.quiz{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.quiz-intro{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.quiz-intro h2{font-size:clamp(24px,3.4vw,32px)}
+.quiz-intro ul{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.lineup{display:flex;justify-content:center;gap:4px;margin:-4px 0 4px;flex-wrap:nowrap;overflow:hidden}
+.lineup svg{width:clamp(48px,11vw,78px);height:auto;flex:none}
+.lineup > *{animation:enter .5s ease both}
+.progress{height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qcard{display:flex;flex-direction:column;gap:18px;animation:slideIn .38s cubic-bezier(.2,.8,.2,1) both}
+.qcard.back{animation-name:slideBack}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}}
+@keyframes slideBack{from{opacity:0;transform:translateX(-40px)}}
+.qtext{font-size:clamp(22px,3vw,29px);font-weight:700;line-height:1.2}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;cursor:pointer;font-size:15.5px;line-height:1.4;transition:transform .15s,border-color .15s,box-shadow .15s;animation:enter .35s ease both}
+.opt:nth-child(2){animation-delay:.04s}.opt:nth-child(3){animation-delay:.08s}.opt:nth-child(4){animation-delay:.12s}
+.opt:hover{border-color:var(--accent);transform:translateX(4px)}
+.opt kbd{font-family:var(--f-mono);font-size:12px;font-weight:700;width:28px;height:28px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line);color:var(--muted);transition:all .15s}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.opt[aria-pressed="true"] kbd{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opt.picked{animation:picked .3s ease}
+@keyframes picked{40%{transform:scale(1.025)}}
+
+/* ---------- result / forge ---------- */
+.forge{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.sheet{display:flex;flex-direction:column;gap:26px;min-width:0}
+.step{display:flex;flex-direction:column;gap:12px}
+.step-h{display:flex;align-items:baseline;gap:10px}
+.step-h .k{font-family:var(--f-mono);font-size:12px;color:var(--accent);font-weight:700}
+.result-head{display:flex;flex-direction:column;gap:10px}
+.result-head h2{font-size:clamp(26px,3.6vw,36px);font-weight:800}
+.result-head.reveal h2{animation:enter .5s .25s ease both}
+.result-head.reveal p,.result-head.reveal .matches{animation:enter .5s .45s ease both}
+.matches{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.match{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.match .bar{height:9px}
+.match output{font-family:var(--f-mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pick{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:600;transition:transform .15s,border-color .15s}
+.pick:hover{transform:translateY(-3px);border-color:var(--accent)}
+.pick svg{width:70px;height:70px}
+.pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s}
+.sw:hover{transform:scale(1.12)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink);transform:scale(1.08)}
+label.f{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],textarea,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-weight:400;font-size:14px}
+textarea{resize:vertical;min-height:58px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:12px;align-items:center}
+.stat .nm{font-weight:600;font-size:14px}
+.stat .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.stat input[type=range]{width:100%;accent-color:var(--d)}
+.stat output{font-family:var(--f-mono);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.budget{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.budget b{color:var(--ink)}
+.budget.full b{color:var(--ok)}
+.check{display:flex;gap:10px;align-items:center;font-weight:600}
+.lead-box{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px}
+.save-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:13px;color:var(--muted)}
+.msg.err{color:var(--danger)}
+.msg.ok{color:var(--ok)}
+.card-col{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+
+/* ---------- trading card ---------- */
+.tcard{width:100%;max-width:330px;background:var(--surface);border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:0 1px 0 var(--line),0 14px 34px -18px rgba(10,12,30,.5);display:flex;flex-direction:column;transition:transform .25s}
+.tcard:hover{transform:translateY(-3px) rotate(-.4deg)}
+.tcard .art{position:relative;height:168px;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 118%, color-mix(in srgb,var(--d) 38%,var(--surface)) 0 52%, transparent 53%),
+             radial-gradient(color-mix(in srgb,var(--d) 22%,transparent) 1.2px, transparent 1.6px) 0 0/14px 14px,
+             color-mix(in srgb,var(--d) 12%,var(--surface))}
+.tcard .art svg.ch{width:138px;height:138px;margin-top:10px}
+.tcard .art .sigil{position:absolute;top:10px;left:10px}
+.tcard .art .chip{position:absolute;top:12px;right:10px;background:var(--surface)}
+.sigil{width:34px;height:34px;flex:none;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:13px;border:2px solid var(--d);color:var(--d);background:var(--surface);border-radius:9px;transform:rotate(-5deg)}
+.tcard .band{background:var(--d);color:var(--surface);padding:10px 16px 11px}
+.tcard .band .cls{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.9;overflow-wrap:anywhere}
+.tcard .band h3{font-size:19px;line-height:1.15;overflow-wrap:anywhere}
+.tcard .who{display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;min-height:40px;overflow-wrap:anywhere}
+.tcard .who img{width:22px;height:22px;border-radius:50%}
+.chip{font-family:var(--f-mono);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.lead{border-color:var(--accent);color:var(--accent)}
+.chip.ex{border-style:dashed}
+.tcard .bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;padding:12px 16px;align-items:center;font-family:var(--f-mono);font-size:11px;border-bottom:1px solid var(--line)}
+.bar{height:7px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--d);border-radius:4px;transform-origin:left;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.anim .bar i,.grow .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.tcard .fields{display:flex;flex-direction:column;gap:9px;padding:12px 16px 14px}
+.tcard .fl{display:flex;flex-direction:column;gap:1px}
+.tcard .fl .eyebrow{font-size:10px}
+.tcard .fl p{font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.tcard .fl p.empty{color:var(--muted);font-style:italic}
+.tcard .stress{margin:0 16px 16px;padding:9px 11px;border:1px dashed var(--danger);border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.tcard .stress .eyebrow{color:var(--danger)}
+.tcard .foot{display:flex;justify-content:space-between;gap:8px;padding:0 16px 14px;align-items:center}
+.tcard.anim{animation:flipIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes flipIn{from{opacity:0;transform:perspective(900px) rotateY(80deg) scale(.9)}}
+.deal{animation:deal .55s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes deal{from{opacity:0;transform:translateY(30px) rotate(-4deg) scale(.95)}}
+
+/* ---------- deck ---------- */
+.deck-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:28px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cov{display:grid;grid-template-columns:90px minmax(0,1fr) 44px;gap:8px 10px;align-items:center;font-size:13px}
+.cov .bar{height:10px}
+.cov output{font-family:var(--f-mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.flag{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--sunk)}
+.flag b{font-weight:600}
+.tally{display:flex;flex-wrap:wrap;gap:6px}
+.tally span{font-size:12.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);display:inline-flex;gap:6px;align-items:center}
+.tally span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--d)}
+.tally span.miss{opacity:.55;border-style:dashed}
+.tally span em{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.pairs{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px}
+.pair .k{font-family:var(--f-mono);font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;border:1px solid currentColor;align-self:start;margin-top:2px}
+.pair .k.tension{color:var(--exec)} .pair .k.protocol{color:var(--infl)} .pair .k.duo{color:var(--strat)}
+.pair .who{color:var(--muted);font-size:12px}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;align-items:start;justify-items:center}
+.empty-state{border:1.5px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;color:var(--muted)}
+.empty-state h3{color:var(--ink)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:var(--surface)}
+.btn.danger:hover{filter:brightness(1.08)}
+.banner.warn{border-color:var(--danger);border-style:solid;animation:enter .3s ease both}
+.banner.warn b{color:var(--danger)}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px dashed var(--accent);border-radius:12px;margin-bottom:18px;font-size:13.5px}
+.vote{display:flex;flex-direction:column;gap:8px}
+.vote-row{display:grid;grid-template-columns:110px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13px}
+.vote-row .bar i{background:var(--accent)}
+.vote-row output{font-family:var(--f-mono);font-size:12px;text-align:right}
+
+/* ---------- guess who ---------- */
+.stage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start}
+.guess-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.reveal-name{font-family:var(--f-display);font-size:30px;font-weight:800;display:flex;align-items:center;gap:12px;min-height:48px;overflow-wrap:anywhere}
+.reveal-name img{width:40px;height:40px;border-radius:50%}
+.reveal-name.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hidden-name{letter-spacing:.3em;color:var(--muted)}
+.counter{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+ol.tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px;max-width:60ch}
+
+/* ---------- boss battle ---------- */
+.battle{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.boss{background:var(--ink);color:var(--bg);border-radius:16px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.boss .eyebrow{color:var(--bg);opacity:.7}
+.boss h2{font-size:clamp(22px,3vw,30px)}
+.boss p{font-size:15.5px;max-width:58ch;opacity:.92}
+.boss .twist{border-top:1px dashed currentColor;padding-top:12px;margin-top:4px;animation:enter .4s ease both}
+.boss .twist b{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--infl)}
+.boss.drop{animation:drop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(-2deg)}}
+.boss.stressed{animation:shake .45s ease-in-out 2}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-.5deg)}75%{transform:translateX(7px) rotate(.5deg)}}
+.timer{font-family:var(--f-mono);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--danger);animation:led 1s steps(2) infinite}
+.party{display:flex;flex-direction:column;gap:8px}
+.member{display:grid;grid-template-columns:auto 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:border-color .2s}
+.member.on{border-color:var(--accent)}
+.member svg.ch{width:40px;height:40px}
+.member input{width:18px;height:18px;accent-color:var(--accent)}
+.member .nm{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.member .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.member .nm small.st{color:var(--danger);animation:enter .3s ease both}
+.tokens{display:flex;gap:4px}
+.tokens button{width:22px;height:22px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);cursor:pointer;padding:0;transition:transform .15s,background .15s,opacity .15s}
+.tokens button:hover{transform:scale(1.15)}
+.tokens button.spent{background:transparent;opacity:.4}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:relative}
+.score .big{font-family:var(--f-mono);font-size:30px;font-weight:700;color:var(--ok);font-variant-numeric:tabular-nums}
+.float{position:absolute;left:10px;top:0;font-family:var(--f-mono);font-weight:700;color:var(--ok);pointer-events:none;animation:floatUp 1s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-36px);opacity:0}}
+
+/* ---------- guide ---------- */
+.guide-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table.g{border-collapse:collapse;width:100%;min-width:900px;font-size:13.5px}
+table.g th,table.g td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.g th{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+table.g td.nm{font-family:var(--f-display);font-weight:700;white-space:nowrap;border-left:4px solid var(--d)}
+table.g td.av svg{width:44px;height:44px}
+.research{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:20px}
+.research .panel p{font-size:14px;color:var(--muted)}
+.research .panel .src{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.sec-h p{max-width:62ch;color:var(--muted);margin-top:4px}
+
+/* ---------- charter ---------- */
+.charter-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:28px}
+.compass-wrap{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px;min-width:0}
+svg.compass{display:block;width:100%;height:auto;overflow:visible}
+.compass .ring{fill:none;stroke:var(--line);stroke-width:1.2}
+.compass .spoke{stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 5}
+.compass .axis{font-family:var(--f-mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-anchor:middle}
+.compass .axis-sub{font-family:var(--f-body);font-size:11px;fill:var(--muted);text-anchor:middle}
+.compass .poly{fill:color-mix(in srgb,var(--accent) 13%,transparent);stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:2000;animation:draw 1.8s 1.1s ease both}
+.compass .blind{fill:color-mix(in srgb,var(--danger) 11%,transparent);animation:enter 1s 1.6s ease both}
+.compass .blind-t{font-family:var(--f-mono);font-size:11px;font-weight:700;fill:var(--danger);letter-spacing:.1em;text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:4px;animation:enter 1s 1.8s ease both}
+.compass .core{fill:var(--accent);animation:corePulse 2.4s 2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.compass .core-ring{fill:none;stroke:var(--accent);stroke-width:2;animation:enter .6s 1.9s ease both}
+.compass .core-t{font-family:var(--f-mono);font-size:10px;font-weight:700;fill:var(--accent);text-anchor:middle;letter-spacing:.12em;paint-order:stroke;stroke:var(--surface);stroke-width:4px;animation:enter .6s 2s ease both}
+.compass .walk{animation:walkIn 1s cubic-bezier(.2,.9,.3,1.15) both}
+.compass .lbl{font-size:12px;font-weight:600;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.compass.still .walk,.compass.still .poly,.compass.still .blind,.compass.still .blind-t,.compass.still .core-ring,.compass.still .core-t{animation:none}
+@keyframes walkIn{from{transform:translate(var(--fx),var(--fy)) scale(.5);opacity:0}}
+@keyframes draw{from{stroke-dashoffset:2000}}
+@keyframes corePulse{50%{transform:scale(1.35);opacity:.6}}
+.team-id{display:flex;flex-direction:column;gap:14px;min-width:0}
+.team-id .tname{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5vw,54px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+.team-id .tline{font-size:17px;color:var(--muted);max-width:44ch}
+.reveal-seq > *{animation:enter .6s ease both}
+.reveal-seq > *:nth-child(1){animation-delay:2.1s}.reveal-seq > *:nth-child(2){animation-delay:2.3s}.reveal-seq > *:nth-child(3){animation-delay:2.5s}.reveal-seq > *:nth-child(4){animation-delay:2.7s}.reveal-seq > *:nth-child(5){animation-delay:2.9s}
+.still .reveal-seq > *,.reveal-seq.still > *{animation:none}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.kpi .v{font-family:var(--f-display);font-size:20px;font-weight:700;line-height:1.15}
+.kpi .eyebrow{font-size:10px}
+.charter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
+.csec{animation:enter .5s ease both}
+.csec h3{font-size:18px}
+.sec-n{font-family:var(--f-mono);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.bring{display:flex;flex-direction:column;gap:8px}
+.bring-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;font-size:13.5px}
+.bring-row svg.ch{width:38px;height:38px}
+.bring-row b{display:block;font-size:12.5px}
+.pressure{display:flex;flex-direction:column;gap:8px}
+.pg{display:grid;grid-template-columns:118px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px}
+.pg .bar{height:10px}
+.pg output{font-family:var(--f-mono);font-size:12px;text-align:right}
+.forecast{padding:12px 14px;border-radius:12px;background:var(--sunk);font-size:14px}
+.forecast b{display:block;font-family:var(--f-display);font-size:16px;margin-bottom:2px}
+.playbook{display:flex;flex-direction:column;gap:2px}
+.play{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.play:first-child{border-top:0}
+.play .sit b{display:block;font-size:14px}
+.play .sit span{color:var(--muted);font-size:12px}
+.slot{display:flex;align-items:center;gap:6px;min-width:0}
+.slot svg.ch{width:34px;height:34px;flex:none}
+.slot div{min-width:0;overflow-wrap:anywhere}
+.slot small{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
+.play-head{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:8px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.rules{display:flex;flex-direction:column;gap:10px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .2s,opacity .2s}
+.rule.kept{border-color:var(--ok)}
+.rule.cut{opacity:.55}
+.rule .txt{font-weight:600;font-size:14.5px}
+.rule .why{grid-column:1 / -1;font-size:12.5px;color:var(--muted)}
+.rule .state{font-family:var(--f-mono);font-size:10.5px;font-weight:700;letter-spacing:.08em}
+.rule.kept .state{color:var(--ok)} .rule.cut .state{color:var(--danger)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{cursor:not-allowed;opacity:.5}
+.tallies{font-family:var(--f-mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.sign-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.signers{display:flex;flex-wrap:wrap;gap:12px}
+.signer{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;text-align:center;font-size:12px;font-weight:600;position:relative}
+.signer svg.ch{width:56px;height:56px}
+.signer.pending{opacity:.38}
+.signer .ok{position:absolute;top:0;right:12px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:700;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.promises{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.promise{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:6px;font-size:13.5px;overflow-wrap:anywhere}
+.promise .who{display:flex;align-items:center;gap:8px;font-weight:700}
+.promise .who svg.ch{width:32px;height:32px}
+.promise .eyebrow{font-size:9.5px}
+.complete{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface));margin-bottom:16px;animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
+.complete b{font-family:var(--f-display);font-size:20px}
+@media (max-width:860px){
+  .charter-hero{grid-template-columns:minmax(0,1fr)}
+  .sign-form{grid-template-columns:1fr}
+  .play,.play-head{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slot svg.ch{width:28px;height:28px}
+  .play .sit{grid-column:1 / -1}
+  .play-head span:first-child{grid-column:1 / -1}
+  .play-head{display:none}
+  .slot small{display:block}
+}
+
+/* ---------- fx ---------- */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(circle at 50% 40%,transparent 30%,color-mix(in srgb,var(--danger) 45%,transparent));opacity:0}
+#flash.on{animation:flash .9s ease-out}
+@keyframes flash{15%{opacity:1}100%{opacity:0}}
+
+@media (max-width:860px){
+  .forge,.stage,.battle{grid-template-columns:minmax(0,1fr)}
+  .card-col{position:static;order:-1}
+  .stage > div:first-child{display:flex;justify-content:center}
+}
+@media (max-width:480px){
+  .two{grid-template-columns:1fr}
+  .stat{grid-template-columns:92px minmax(0,1fr) 28px}
+  .match{grid-template-columns:118px minmax(0,1fr) 40px}
+  .member{grid-template-columns:auto 36px minmax(0,1fr)}
+  .member .tokens{grid-column:2 / -1}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
+}
+</style>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">PM team · character creation</div>
+      <h1>Archetype Draft</h1>
+      <p class="sub">Answer 17 quick questions about how you work, pick your character, and join the team deck. Once everyone's in, the Team charter turns the cards into one picture of the team and the rules you'll work by.</p>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting to the team deck…</span></div>
+  </header>
+
+  <nav class="tabs" aria-label="Game rounds">
+    <a href="#forge">Questionnaire</a>
+    <a href="#deck">Team deck<span class="n" id="deckCount">0</span></a>
+    <a href="#guess">Guess who</a>
+    <a href="#battle">Boss battle</a>
+    <a href="#charter">Team charter</a>
+    <a href="#guide">Field guide</a>
+  </nav>
+
+  <!-- QUESTIONNAIRE + RESULT -->
+  <section id="v-forge">
+    <div class="quiz" id="quiz"></div>
+    <div id="result" hidden>
+    <div class="forge">
+      <div class="sheet">
+        <div class="result-head" id="resultHead">
+          <div class="eyebrow">Your result</div>
+          <h2 id="resName"></h2>
+          <p class="muted" id="resSub"></p>
+          <div class="matches" id="matches"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="k">1</span><h2>Choose your character</h2></div>
+          <p class="muted">We suggested one that fits your class. Pick any character and color you like.</p>
+          <div class="picker" id="typePicker" role="group" aria-label="Character type"></div>
+          <div class="swatches" id="swatches" role="group" aria-label="Character color"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="k">2</span><h2>Doesn't fit? Switch class</h2></div>
+          <p class="muted">The questionnaire is a starting point. If a different class sounds more like you, change it here.</p>
+          <div class="two">
+            <label class="f">Main class<select id="primary"></select></label>
+            <label class="f">Sub-class<select id="secondary"></select></label>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="k">3</span><h2>Make it yours</h2></div>
+          <label class="f">Your archetype name <small>Rename your class in your own words, e.g. "The Fog Cutter"</small>
+            <input type="text" id="title" maxlength="40" placeholder="The Fog Cutter">
+          </label>
+          <div class="two">
+            <label class="f">Superpower <small>What people come to you for</small>
+              <textarea id="superpower" maxlength="160" placeholder="Turning a vague exec ask into a one-page problem statement"></textarea>
+            </label>
+            <label class="f">Kryptonite <small>What drains you or where you stall</small>
+              <textarea id="kryptonite" maxlength="160" placeholder="Meetings with no decision at the end"></textarea>
+            </label>
+            <label class="f">Signature move <small>What you always do in a kickoff, PRD or crisis</small>
+              <textarea id="move" maxlength="160" placeholder="Opens every PRD with 'what would make this a failure'"></textarea>
+            </label>
+            <label class="f">Power-up <small>When you do your best work</small>
+              <textarea id="powerup" maxlength="160" placeholder="Async doc first, then a 25-minute live debate"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="k">4</span><h2>Check your stats</h2></div>
+          <p class="muted">Calculated from your answers across the four strength domains from Gallup's research. Adjust them if they feel off, but you only get 20 points. Strong teams cover all four between them.</p>
+          <div class="stats" id="stats"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="k">5</span><h2>Name your stress mode</h2></div>
+          <p class="muted">What you turn into when a project goes sideways. Based on Hogan's "derailers": strengths overused under pressure. Your main class suggests one; rewrite it if it doesn't fit.</p>
+          <label class="f">Stress mode<input type="text" id="stress" maxlength="40"></label>
+          <label class="f">What it looks like <small>One line your team would recognize</small><input type="text" id="stressDesc" maxlength="140"></label>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="k">6</span><h2>Team lead?</h2></div>
+          <div class="lead-box">
+            <label class="check"><input type="checkbox" id="isLead"> I lead this team</label>
+            <label class="f" id="leadStyleWrap" hidden>The leadership style I think I use most <small>From Goleman's six styles. The team gets to vote on what they actually see.</small>
+              <select id="leadStyle"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <button class="btn primary" id="saveBtn">Save to team deck</button>
+          <button class="btn ghost" data-reset-mine>Reset my card</button>
+          <span class="msg" id="saveMsg" role="status">Your draft is kept in this browser until you save.</span>
+        </div>
+        <div id="mineConfirmForge"></div>
+      </div>
+
+      <div class="card-col">
+        <div class="eyebrow">Live preview</div>
+        <div id="preview" style="width:100%;display:flex;justify-content:center"></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- DECK -->
+  <section id="v-deck" hidden>
+    <div class="sec-h">
+      <div><h2>Team deck</h2><p>Every saved card, plus what the mix says about the team. Use this for the Round 4 debrief.</p></div>
+      <div class="row">
+        <button class="btn" id="sampleBtn">Preview with a sample team</button>
+        <button class="btn ghost" data-reset-mine>Reset my card</button>
+        <button class="btn ghost" id="resetDeckBtn" hidden>Reset all cards</button>
+      </div>
+    </div>
+    <div id="resetConfirm" role="status"></div>
+    <div id="sampleBanner"></div>
+    <div class="deck-top" id="deckTop"></div>
+    <div id="deckGrid"></div>
+  </section>
+
+  <!-- GUESS WHO -->
+  <section id="v-guess" hidden>
+    <div class="sec-h">
+      <div><h2>Guess who</h2><p>Share your screen. Show each card with the name hidden, let the team guess out loud, then reveal.</p></div>
+      <div class="row"><button class="btn" id="shuffleBtn">Shuffle the deck</button></div>
+    </div>
+    <div id="guessBody"></div>
+  </section>
+
+  <!-- BATTLE -->
+  <section id="v-battle" hidden>
+    <div class="sec-h">
+      <div><h2>Boss battle</h2><p>Draft a party of 3–4, draw a scenario, and plan your response in 10 minutes. Halfway through, call a stress event.</p></div>
+      <div class="row"><button class="btn" id="drawBtn">Draw a new boss</button></div>
+    </div>
+    <div class="battle">
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="boss" id="boss"></div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <div><div class="eyebrow">Planning clock</div><div class="timer" id="timer">10:00</div></div>
+            <div class="row">
+              <button class="btn" id="timerBtn">Start</button>
+              <button class="btn ghost" id="timerReset">Reset</button>
+              <button class="btn primary" id="stressBtn">Stress event!</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="eyebrow">Team buff · psychological safety</div>
+          <div class="score" id="scoreBox">
+            <div class="big" id="buff">+0</div>
+            <button class="btn" id="buffBtn">+5 buff</button>
+            <button class="btn ghost small" id="buffReset">Reset</button>
+          </div>
+          <p class="muted" style="font-size:13px">Award +5 every time someone openly disagrees, admits a mistake or asks a "dumb" question. Google's Project Aristotle found psychological safety was the strongest predictor of team effectiveness.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h3>Your party</h3><span class="counter" id="partyCount"></span></div>
+        <p class="muted" style="font-size:13px">Tick 3–4 players. Each gets three speaking tokens; tap one each time they talk. Equal airtime predicts collective intelligence (Woolley et al., 2010).</p>
+        <div id="partyCov"></div>
+        <div class="party" id="party"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARTER -->
+  <section id="v-charter" hidden>
+    <div class="sec-h">
+      <div><h2>Team charter</h2><p>The final round. Everyone's cards come together into one picture of the team: our shape, how we behave under pressure, who leads what, and the house rules we agree to. Vote on the rules, then sign.</p></div>
+      <div class="row">
+        <button class="btn" id="assembleBtn">Assemble the team</button>
+        <button class="btn primary" id="copyCharter">Copy the charter</button>
+      </div>
+    </div>
+    <div id="copyMsg" class="msg" role="status" style="margin:-6px 0 12px"></div>
+    <div id="charterBody"></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="v-guide" hidden>
+    <div class="sec-h">
+      <div><h2>Field guide</h2><p>The twelve classes and the research behind the game's rules. The game is for conversation, not assessment: keep it separate from performance reviews.</p></div>
+    </div>
+    <div class="guide-table-wrap"><table class="g" id="guideTable"></table></div>
+    <div class="research" id="research"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const DOMAINS = {
+  strategize:{label:"Strategize", src:"Strategic Thinking", color:"var(--strat)"},
+  execute:{label:"Execute", src:"Executing", color:"var(--exec)"},
+  influence:{label:"Influence", src:"Influencing", color:"var(--infl)"},
+  connect:{label:"Connect", src:"Relationship Building", color:"var(--conn)"},
+};
+const DKEYS = Object.keys(DOMAINS);
+const BUDGET = 20;
+
+const ARCH = [
+  {id:"cartographer", name:"The Cartographer", sigil:"Ca", domain:"strategize", tag:"Turns fog into a map", power:"Strategy and framing: what problem are we really solving", kryp:"Keeps mapping and never commits to a route", stress:"The Hermit", stressDesc:"Withdraws to think while the team waits", root:"Belbin Monitor Evaluator · Gallup Strategic Thinking"},
+  {id:"spark", name:"The Spark", sigil:"Sp", domain:"strategize", tag:"Ideas nobody else saw", power:"Generates options and reframes stuck problems", kryp:"Bored by follow-through; ignores constraints", stress:"The Daydreamer", stressDesc:"Chases a shiny new idea mid-sprint", root:"Belbin Plant · Hogan “Imaginative”"},
+  {id:"scout", name:"The Scout", sigil:"Sc", domain:"influence", tag:"Brings the outside in", power:"Customers, competitors, partners and networks", kryp:"Enthusiasm fades after the first conversation", stress:"The Tourist", stressDesc:"Always out meeting people, never in the room", root:"Belbin Resource Investigator"},
+  {id:"conductor", name:"The Conductor", sigil:"Co", domain:"connect", tag:"Everyone playing the same song", power:"Clear goals, the right owners, decisions made", kryp:"Can seem to delegate the real work away", stress:"The Bureaucrat", stressDesc:"Process over progress", root:"Belbin Coordinator"},
+  {id:"driver", name:"The Driver", sigil:"Dr", domain:"influence", tag:"Momentum on demand", power:"Creates urgency and won't let things stall", kryp:"Steamrolls people and quieter voices", stress:"The Bulldozer", stressDesc:"Wins the argument, loses the team", root:"Belbin Shaper · Hogan “Bold” / “Excitable”"},
+  {id:"skeptic", name:"The Skeptic", sigil:"Sk", domain:"strategize", tag:"Finds the hole before launch", power:"Pressure-tests plans, numbers and assumptions", kryp:"Can drain the energy out of a room", stress:"The Prosecutor", stressDesc:"Every conversation becomes a cross-examination", root:"Belbin Monitor Evaluator · Hogan “Skeptical”"},
+  {id:"glue", name:"The Glue", sigil:"Gl", domain:"connect", tag:"Makes people feel heard", power:"Reads the room and defuses tension", kryp:"Avoids conflict; wavers under pressure", stress:"The Chameleon", stressDesc:"Agrees with whoever spoke last", root:"Belbin Teamworker · Gallup Relationship Building"},
+  {id:"builder", name:"The Builder", sigil:"Bu", domain:"execute", tag:"Plans become systems", power:"Rituals, roadmaps and processes that actually run", kryp:"Resists change once the system exists", stress:"The Rulebook", stressDesc:"“That's not how we do it”", root:"Belbin Implementer"},
+  {id:"finisher", name:"The Finisher", sigil:"Fi", domain:"execute", tag:"Ships it, polished", power:"Catches the edge case at 11pm", kryp:"Perfectionist; hard to delegate to", stress:"The Bottleneck", stressDesc:"Everything waits on their review", root:"Belbin Completer Finisher · Hogan “Diligent”"},
+  {id:"oracle", name:"The Oracle", sigil:"Or", domain:"strategize", tag:"The person everyone asks", power:"Deep expertise in data, tech or the domain", kryp:"Narrow focus; loses the business forest", stress:"The Lecturer", stressDesc:"Answers questions nobody asked", root:"Belbin Specialist"},
+  {id:"whisperer", name:"The Customer Whisperer", sigil:"Cw", domain:"connect", tag:"Channels the user", power:"Knows why customers churn before the data does", kryp:"Over-indexes on anecdotes and the loudest customer", stress:"The Hostage", stressDesc:"One customer's request becomes the roadmap", root:"PM-specific · Gallup “Empathy”"},
+  {id:"storyteller", name:"The Storyteller", sigil:"St", domain:"influence", tag:"Makes people believe", power:"Narratives, exec reviews and launch moments", kryp:"Style can outrun substance", stress:"The Showman", stressDesc:"Performs certainty they don't have", root:"Gallup Influencing · Hogan “Colorful”"},
+];
+const A = Object.fromEntries(ARCH.map(a => [a.id, a]));
+const short = id => A[id].name.replace(/^The /, "");
+
+/* ---------- characters ---------- */
+const INK = "#23253A";
+const PAL = {
+  indigo:{b:"#6C72F0", d:"#3E43B8", l:"#D3D5FF", n:"Indigo"},
+  teal:{b:"#2EC4A9", d:"#13816F", l:"#C4F2E8", n:"Teal"},
+  coral:{b:"#FF7A66", d:"#C9483A", l:"#FFD6CE", n:"Coral"},
+  amber:{b:"#FFB648", d:"#C47A10", l:"#FFE8C2", n:"Amber"},
+  violet:{b:"#A77BFF", d:"#6A43C4", l:"#E6D9FF", n:"Violet"},
+  lime:{b:"#8BD35A", d:"#4E9128", l:"#DFF5CF", n:"Lime"},
+  pink:{b:"#FF8FC1", d:"#C9528A", l:"#FFDCEB", n:"Pink"},
+  slate:{b:"#8E9AB3", d:"#55607A", l:"#DEE3ED", n:"Slate"},
+};
+const TYPES = [
+  {id:"explorer", name:"Explorer"}, {id:"wizard", name:"Wizard"}, {id:"robot", name:"Robot"}, {id:"knight", name:"Knight"}, {id:"owl", name:"Owl"},
+  {id:"fox", name:"Fox"}, {id:"astronaut", name:"Astronaut"}, {id:"ninja", name:"Ninja"}, {id:"bear", name:"Bear"}, {id:"dragon", name:"Dragon"},
+  {id:"detective", name:"Detective"}, {id:"pirate", name:"Pirate"}, {id:"alien", name:"Alien"}, {id:"unicorn", name:"Unicorn"}, {id:"penguin", name:"Penguin"},
+];
+const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
+const DEF_TYPE = {cartographer:"explorer", spark:"alien", scout:"astronaut", conductor:"knight", driver:"pirate", skeptic:"detective", glue:"bear", builder:"robot", finisher:"ninja", oracle:"owl", whisperer:"penguin", storyteller:"unicorn"};
+const DEF_COLOR = {strategize:"teal", execute:"amber", influence:"coral", connect:"violet"};
+const defType = id => DEF_TYPE[id] || "explorer";
+const defColor = id => DEF_COLOR[(A[id] || ARCH[0]).domain];
+function hash(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+
+function charSVG(type, color, o = {}){
+  const t = TYPE[type] ? type : "explorer", p = PAL[color] || PAL.indigo;
+  const S = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+  let behind = "", front = "", face = "", rx = 29, belly = true, mouth = true;
+  let eyes = `<g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" ${S}/><circle cx="70" cy="60" r="6" fill="#fff" ${S}/><circle cx="51" cy="61" r="3" fill="${INK}"/><circle cx="71" cy="61" r="3" fill="${INK}"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/><circle cx="72.2" cy="59.6" r="1" fill="#fff"/></g>`;
+  switch (t){
+    case "explorer":
+      front = `<ellipse cx="60" cy="37" rx="34" ry="7" fill="#C9A46B" ${S}/><path d="M41 37 C41 18 79 18 79 37 Z" fill="#DDBB82" ${S}/><rect x="42" y="29" width="36" height="5" fill="#8A6534"/><path d="M84 80 l10 -6 l4 8 l-10 6 Z" fill="#F4E3B0" ${S}/><path d="M88 79 l4 7" stroke="${INK}" stroke-width="1.5"/>`;
+      break;
+    case "wizard":
+      mouth = false;
+      front = `<path d="M33 41 L58 3 Q62 0 64 6 L87 41 Z" fill="${p.d}" ${S}/><ellipse cx="60" cy="41" rx="31" ry="6" fill="${p.d}" ${S}/><path class="twinkle" d="M60 15 l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#FFD54A" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><path d="M45 70 Q60 100 75 70 Q60 79 45 70 Z" fill="#F4F1FF" ${S}/>`;
+      break;
+    case "robot":
+      rx = 12; belly = false; mouth = false;
+      behind = `<line x1="60" y1="34" x2="60" y2="20" ${S}/><circle class="led" cx="60" cy="17" r="5" fill="#FF5A4E" ${S}/>`;
+      eyes = `<rect x="39" y="50" width="42" height="20" rx="7" fill="#1C2033" ${S}/><g class="eyes"><circle cx="51" cy="60" r="4.5" fill="#6EF2FF"/><circle cx="69" cy="60" r="4.5" fill="#6EF2FF"/></g>`;
+      front = `<rect x="49" y="76" width="22" height="7" rx="2" fill="${p.l}" ${S}/><path d="M55 76 v7 M60 76 v7 M65 76 v7" stroke="${INK}" stroke-width="1.5"/><circle cx="37" cy="42" r="2" fill="${INK}"/><circle cx="83" cy="42" r="2" fill="${INK}"/><rect x="50" y="88" width="20" height="8" rx="3" fill="${p.d}" ${S}/>`;
+      break;
+    case "knight":
+      mouth = false;
+      eyes = "";
+      front = `<path class="sway" d="M60 30 C62 14 80 8 93 16 C82 16 72 22 66 32 Z" fill="#E5484D" ${S}/><path d="M29 71 V60 A31 31 0 0 1 91 60 V71 Q60 78 29 71 Z" fill="#BCC4D0" ${S}/><path d="M60 31 V54" stroke="${INK}" stroke-width="2"/><rect x="40" y="56" width="40" height="7" rx="3.5" fill="${INK}"/><g class="eyes"><circle cx="51" cy="59.5" r="2" fill="#fff"/><circle cx="69" cy="59.5" r="2" fill="#fff"/></g><path d="M51 80 h18 v8 q-9 9 -18 0 z" fill="#FFD54A" ${S}/>`;
+      break;
+    case "owl":
+      mouth = false;
+      behind = `<path d="M33 48 L34 20 L52 38 Z" fill="${p.d}" ${S}/><path d="M87 48 L86 20 L68 38 Z" fill="${p.d}" ${S}/>`;
+      eyes = `<g class="eyes"><circle cx="48" cy="58" r="10" fill="${p.l}" ${S}/><circle cx="72" cy="58" r="10" fill="${p.l}" ${S}/><circle cx="48" cy="58" r="5" fill="${INK}"/><circle cx="72" cy="58" r="5" fill="${INK}"/><circle cx="50" cy="56" r="1.6" fill="#fff"/><circle cx="74" cy="56" r="1.6" fill="#fff"/></g>`;
+      front = `<path d="M56 66 L64 66 L60 73 Z" fill="#FFB648" ${S}/><path d="M50 84 l5 3.5 5-3.5 5 3.5 5-3.5" fill="none" stroke="${p.d}" stroke-width="2"/><path d="M53 91 l3.5 3 3.5-3 3.5 3 3.5-3" fill="none" stroke="${p.d}" stroke-width="2"/>`;
+      break;
+    case "fox":
+      mouth = false;
+      behind = `<g class="tail"><path d="M82 92 C112 92 114 58 99 50 C101 68 93 79 80 82 Z" fill="${p.b}" ${S}/><path d="M99 50 C106 56 109 63 108 70 C103 64 99 60 95 57 Z" fill="#fff"/></g><path d="M33 52 L35 16 L57 38 Z" fill="${p.b}" ${S}/><path d="M87 52 L85 16 L63 38 Z" fill="${p.b}" ${S}/><path d="M38 44 L39 26 L50 37 Z" fill="${p.l}"/><path d="M82 44 L81 26 L70 37 Z" fill="${p.l}"/>`;
+      front = `<path d="M43 67 Q60 88 77 67 Q60 74 43 67 Z" fill="#FFF6EC" ${S}/><ellipse cx="60" cy="70" rx="3.4" ry="2.5" fill="${INK}"/>`;
+      break;
+    case "astronaut":
+      behind = `<rect x="23" y="48" width="74" height="44" rx="10" fill="#D6DCE6" ${S}/>`;
+      front = `<circle cx="60" cy="58" r="31" fill="#BFE3FF" fill-opacity=".28" ${S}/><path d="M41 45 Q47 36 57 33" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/><line x1="80" y1="33" x2="86" y2="21" ${S}/><circle class="led" cx="87" cy="19" r="3.5" fill="#FFD54A" ${S}/><rect x="50" y="90" width="20" height="9" rx="3" fill="#fff" ${S}/><circle cx="55" cy="94.5" r="1.8" fill="#E5484D"/><circle cx="61" cy="94.5" r="1.8" fill="#2EC4A9"/><circle cx="66" cy="94.5" r="1.8" fill="#FFD54A"/>`;
+      break;
+    case "ninja":
+      mouth = false; belly = false;
+      front = `<path d="M30.5 64 H89.5 V71 Q60 83 30.5 71 Z" fill="${p.d}" ${S}/><rect x="37" y="43" width="46" height="8" rx="3" fill="#E5484D" ${S}/><path class="flutter" d="M83 46 C93 42 99 50 107 44 C104 53 95 53 84 50 Z" fill="#E5484D" ${S}/><path d="M48 90 l12 -6 l12 6" fill="none" stroke="${p.d}" stroke-width="2.5" stroke-linecap="round"/>`;
+      break;
+    case "bear":
+      mouth = false;
+      behind = `<circle cx="38" cy="40" r="10" fill="${p.b}" ${S}/><circle cx="38" cy="40" r="5" fill="${p.l}"/><circle cx="82" cy="40" r="10" fill="${p.b}" ${S}/><circle cx="82" cy="40" r="5" fill="${p.l}"/>`;
+      front = `<ellipse cx="60" cy="71" rx="10" ry="7.5" fill="${p.l}" ${S}/><ellipse cx="60" cy="68" rx="3.8" ry="2.7" fill="${INK}"/><path d="M57 73.5 Q60 76 63 73.5" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`;
+      break;
+    case "dragon":
+      behind = `<path d="M82 94 C98 100 106 92 108 82 L114 84 L108 77 L104 84 C101 93 92 96 84 91 Z" fill="${p.b}" ${S}/><g class="flap-l"><path d="M34 62 C14 48 4 64 9 78 C15 71 22 75 32 77 Z" fill="${p.d}" ${S}/></g><g class="flap-r"><path d="M86 62 C106 48 116 64 111 78 C105 71 98 75 88 77 Z" fill="${p.d}" ${S}/></g><path d="M42 42 C37 30 39 23 46 18 C46 27 48 33 51 38 Z" fill="#F4E3B0" ${S}/><path d="M78 42 C83 30 81 23 74 18 C74 27 72 33 69 38 Z" fill="#F4E3B0" ${S}/><path d="M54 36 L60 26 L66 36 Z" fill="${p.d}" ${S}/>`;
+      front = `<path d="M49 82 H71 M51 88 H69 M54 94 H66" stroke="${p.d}" stroke-width="2.2" stroke-linecap="round"/><circle cx="57" cy="68" r="1.2" fill="${INK}"/><circle cx="63" cy="68" r="1.2" fill="${INK}"/>`;
+      break;
+    case "detective":
+      front = `<path d="M32 43 C32 20 88 20 88 43 Z" fill="#B08F60" ${S}/><path d="M46 25 L50 43 M60 22 V43 M74 25 L70 43 M36 34 H84" stroke="#7A5C34" stroke-width="1.5"/><path d="M38 42 Q60 50 82 42 L85 47 Q60 56 35 47 Z" fill="#8A6D45" ${S}/><circle cx="60" cy="21" r="3" fill="#8A6D45" ${S}/><g class="arm-r"><line x1="86" y1="80" x2="80" y2="90" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="72" r="9" fill="#BFE3FF" fill-opacity=".55" ${S}/><path d="M87 68 q3-3 7-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
+      break;
+    case "pirate":
+      eyes = `<g class="eyes"><circle cx="50" cy="60" r="6" fill="#fff" ${S}/><circle cx="51" cy="61" r="3" fill="${INK}"/><circle cx="52.2" cy="59.6" r="1" fill="#fff"/></g><path d="M36 50 L84 57" stroke="${INK}" stroke-width="2"/><ellipse cx="70" cy="60" rx="7.5" ry="6.5" fill="${INK}"/>`;
+      front = `<path d="M26 41 Q60 6 94 41 Q60 31 26 41 Z" fill="#2B2D42" ${S}/><path d="M30 40 Q60 33 90 40" fill="none" stroke="#FFD54A" stroke-width="2"/><circle cx="60" cy="27" r="4" fill="#fff"/><path d="M56.5 32 l7 0" stroke="#fff" stroke-width="2"/><circle cx="31" cy="66" r="3" fill="none" stroke="#FFD54A" stroke-width="2"/>`;
+      break;
+    case "alien":
+      mouth = false;
+      behind = `<path d="M47 37 L40 18" ${S}/><circle class="led" cx="39" cy="15" r="4.5" fill="#B8F55A" ${S}/><path d="M73 37 L80 18" ${S}/><circle cx="81" cy="15" r="4.5" fill="#B8F55A" ${S}/>`;
+      eyes = `<g class="eyes"><circle cx="45" cy="60" r="5.5" fill="#fff" ${S}/><circle cx="60" cy="53" r="7" fill="#fff" ${S}/><circle cx="75" cy="60" r="5.5" fill="#fff" ${S}/><circle cx="46" cy="61" r="2.6" fill="${INK}"/><circle cx="60.5" cy="54" r="3.4" fill="${INK}"/><circle cx="76" cy="61" r="2.6" fill="${INK}"/></g>`;
+      front = `<ellipse cx="60" cy="72" rx="4" ry="3" fill="${INK}"/><circle cx="52" cy="84" r="2.5" fill="${p.d}"/><circle cx="66" cy="90" r="2" fill="${p.d}"/><circle cx="64" cy="81" r="1.6" fill="${p.d}"/>`;
+      break;
+    case "unicorn":
+      behind = `<path d="M40 40 L44 24 L52 37 Z" fill="${p.b}" ${S}/><path d="M80 40 L76 24 L68 37 Z" fill="${p.b}" ${S}/><path d="M33 56 C24 44 32 30 44 32 C43 22 56 20 60 30 C52 30 44 38 41 54 Z" fill="#FF8FC1" ${S}/><path d="M31 74 C24 66 26 56 33 54 C33 62 35 68 38 72 Z" fill="#A77BFF" ${S}/>`;
+      front = `<path d="M54 36 L60 9 L66 36 Z" fill="#FFE08A" ${S}/><path d="M56 30 L64 27 M57 23 L63 20" stroke="#C9A24A" stroke-width="1.6"/><path class="twinkle" d="M80 18 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFD54A" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
+      break;
+    case "penguin":
+      belly = false;
+      face = `<path d="M38 60 C38 46 50 44 60 50 C70 44 82 46 82 60 C82 74 74 100 60 100 C46 100 38 74 38 60 Z" fill="#fff"/>`;
+      mouth = false;
+      front = `<path d="M55 66 L65 66 L60 73 Z" fill="#FFB648" ${S}/><ellipse cx="48" cy="103" rx="9" ry="5" fill="#FFB648" ${S}/><ellipse cx="72" cy="103" rx="9" ry="5" fill="#FFB648" ${S}/>`;
+      break;
+  }
+  const size = o.size || 120;
+  const dl = -((o.seed || 0) % 26) / 10;
+  return `<svg class="ch${o.cls ? " " + o.cls : ""}" viewBox="0 0 120 120" width="${size}" height="${size}" style="--dl:${dl}s" role="img" aria-label="${o.label ? esc(o.label) : TYPE[t].name + " character"}">
+    <ellipse class="shadow" cx="60" cy="111" rx="24" ry="4" fill="${INK}" opacity=".2"/>
+    <g class="bob">${behind}
+      <ellipse cx="48" cy="102" rx="9" ry="5" fill="${p.d}" ${S}/><ellipse cx="72" cy="102" rx="9" ry="5" fill="${p.d}" ${S}/>
+      <ellipse cx="31" cy="76" rx="6" ry="11" fill="${p.b}" ${S} transform="rotate(18 31 76)"/>
+      <g class="arm-r"><ellipse cx="89" cy="76" rx="6" ry="11" fill="${p.b}" ${S} transform="rotate(-18 89 76)"/></g>
+      <rect x="30" y="34" width="60" height="68" rx="${rx}" fill="${p.b}" ${S}/>
+      ${belly ? `<ellipse cx="60" cy="87" rx="17" ry="12" fill="${p.l}"/>` : ""}
+      ${face}${eyes}
+      <circle cx="42" cy="69" r="4" fill="#FF6B8B" opacity=".35"/><circle cx="78" cy="69" r="4" fill="#FF6B8B" opacity=".35"/>
+      ${mouth ? `<path d="M54 71 Q60 76 66 71" fill="none" ${S}/>` : ""}
+      ${front}
+    </g></svg>`;
+}
+
+/* ---------- content ---------- */
+const PAIRS = [
+  {a:"spark", b:"skeptic", kind:"tension", note:"Ideas meet scrutiny. Great if the Skeptic critiques ideas, not the person."},
+  {a:"driver", b:"glue", kind:"tension", note:"Speed meets care. The Glue spots who the Driver just ran over."},
+  {a:"whisperer", b:"oracle", kind:"tension", note:"Anecdote vs. data. Together they get the full picture."},
+  {a:"driver", b:"finisher", kind:"protocol", note:"Speed vs. polish. Agree up front what 'done' means."},
+  {a:"cartographer", b:"driver", kind:"protocol", note:"Think vs. go. Time-box the mapping, then commit."},
+  {a:"spark", b:"builder", kind:"duo", note:"Ideas get a system to land in."},
+  {a:"scout", b:"storyteller", kind:"duo", note:"Outside signal turned into a narrative people repeat."},
+  {a:"conductor", b:"finisher", kind:"duo", note:"Clear ownership plus someone who closes every loop."},
+];
+const PAIR_LABEL = {tension:"Productive tension", protocol:"Needs a protocol", duo:"Natural duo"};
+
+const STYLES = [
+  {id:"visionary", name:"Visionary", note:"Mobilizes people toward a vision"},
+  {id:"coaching", name:"Coaching", note:"Develops people for the future"},
+  {id:"affiliative", name:"Affiliative", note:"Builds harmony and bonds"},
+  {id:"democratic", name:"Democratic", note:"Builds consensus through participation"},
+  {id:"pacesetting", name:"Pacesetting", note:"Sets high standards and expects them met"},
+  {id:"commanding", name:"Commanding", note:"Demands immediate compliance"},
+];
+const STYLE = Object.fromEntries(STYLES.map(s => [s.id, s]));
+
+const BOSSES = [
+  {t:"The 48-hour date", p:"An exec wants a committed launch date in 48 hours. Engineering's honest estimate is six weeks, with error bars.", twist:"The exec just told a key customer it ships next month."},
+  {t:"Churn with your name on it", p:"Your top customer churned. The exit interview names your feature as the reason.", twist:"Sales is forwarding the exit notes to the whole leadership channel."},
+  {t:"Two owners, one roadmap item", p:"Two teams both believe they own the same roadmap item, and both have started building.", twist:"The other team's PM is senior to everyone in your party."},
+  {t:"The competitor beat you to it", p:"A competitor shipped your Q1 headline feature this morning. Sales wants talking points by end of day.", twist:"Their version is better than your current prototype."},
+  {t:"Activation fell off a cliff", p:"Activation dropped 18% week over week, and nobody admits to changing anything.", twist:"The data says the drop started the day your team's experiment launched."},
+  {t:"Merger of roadmaps", p:"Your area is merging with another team. You have one week to present a combined roadmap.", twist:"Half of the other team's roadmap is already promised to customers."},
+  {t:"AI in everything", p:"Leadership wants AI in every product by next quarter. No headcount or budget added.", twist:"Legal just paused all use of customer data for model features."},
+  {t:"The beloved bad feature", p:"Usage data says to sunset a feature. A vocal 5% of customers love it.", twist:"One of that 5% is your CEO's former company."},
+  {t:"The pet project", p:"The CEO's pet idea tested poorly with users. The review is tomorrow morning.", twist:"The CEO is joining your prep call in five minutes."},
+  {t:"Three sprints behind", p:"The team is three sprints behind and morale is low. A major customer demo is in ten days.", twist:"Your strongest engineer just gave notice."},
+  {t:"Platform vs. features", p:"Engineering wants a quarter for tech debt. Sales has $2M in deals tied to feature asks.", twist:"Last night's outage was caused by that exact tech debt."},
+  {t:"The price increase", p:"You must raise prices 20% and announce it to existing customers next month.", twist:"A competitor just announced a price cut."},
+];
+
+const RESEARCH = [
+  {h:"Teams need a mix of roles", p:"Meredith Belbin found that teams of all high-intellect members (“Apollo teams”) often underperformed: everyone argued and nobody finished. Balance across roles mattered more. Most people have two or three preferred roles, which is why every card has a sub-class. Belbin's psychometric validity is mixed, so treat it as a vocabulary, not a test.", s:"Belbin, Management Teams (1981)"},
+  {h:"Cover all four strength domains", p:"Gallup groups strengths into Executing, Influencing, Relationship Building and Strategic Thinking. Their guidance is that strong teams cover all four between them, not that each person does. The 20-point stat budget forces the tradeoffs that make this visible.", s:"Gallup CliftonStrengths"},
+  {h:"Strengths overused become derailers", p:"The Hogan Development Survey measures how strengths turn into liabilities under stress, such as Bold, Skeptical, Diligent and Colorful. The stress mode on each card and the Stress event in Boss battle make this pattern safe to talk about.", s:"Hogan Development Survey"},
+  {h:"Others see some things better than you", p:"Simine Vazire's self-other knowledge model found people know their internal traits, like anxiety, better than others do, while others often judge visible, evaluative traits like intellect and influence better. Expect the team to guess your stats well, and expect your kryptonite and stress mode to surprise them.", s:"Vazire, JPSP (2010)"},
+  {h:"Psychological safety comes first", p:"Google's Project Aristotle found psychological safety was the strongest predictor of team effectiveness, ahead of who was on the team. Amy Edmondson's research underpins the idea. The +5 buff rewards the behavior directly.", s:"Edmondson, ASQ (1999); Google re:Work (2015)"},
+  {h:"Equal airtime beats the smartest person", p:"A team's collective intelligence was predicted by social sensitivity and evenly distributed turn-taking, not by its smartest member's IQ. That's why each player gets three speaking tokens per battle.", s:"Woolley et al., Science (2010)"},
+  {h:"One disagreeable member can drag a team", p:"Meta-analytic work on team composition found team conscientiousness and agreeableness predict performance, and that a single very low-agreeableness member can pull a team down. The Glue is a performance role, not a soft extra.", s:"Bell, J. Applied Psychology (2007)"},
+  {h:"Leaders: watch Pacesetting and Commanding", p:"Daniel Goleman found Visionary, Coaching, Affiliative and Democratic styles tend to improve team climate, while overused Pacesetting and Commanding tend to hurt it. Leads pick the style they think they use; the team votes on what they see.", s:"Goleman, HBR (2000)"},
+  {h:"Three ways teams react to pressure", p:"Hogan groups its derailers the way psychologist Karen Horney grouped responses to stress: moving away from people (withdrawing, going skeptical), moving against them (bold, dramatic, competitive) or moving toward them (pleasing, over-diligent). Adding up a team's tendencies forecasts how the team, not just each person, behaves in a crisis. The Team charter uses this.", s:"Hogan Development Survey; Horney (1945)"},
+  {h:"Why not MBTI", p:"MBTI has weak test-retest reliability: many people get a different type when retested. The Big Five is the most scientifically solid model, so it informs the composition rules here rather than appearing as a label.", s:"Personality psychology consensus"},
+];
+
+const SAMPLE_ROWS = [
+  ["ex1","Ava","driver","finisher","The Closer","dragon","coral",[3,6,8,3],"Gets a stalled launch moving in a week","Long meetings with no owner","Ends every meeting with “who, what, by when”","Tight deadlines and small teams",false,""],
+  ["ex2","Sam","conductor","glue","The Air Traffic Controller","knight","violet",[2,5,5,8],"Keeps six teams pointed at one goal","Surprise escalations","Writes the decision log during the meeting","A clear charter and a weekly sync",true,"pacesetting"],
+  ["ex3","Noor","cartographer","skeptic","The Fog Cutter","explorer","teal",[9,3,3,5],"Turns a vague exec ask into a crisp bet","Being asked for dates before the problem is clear","Opens every doc with “what are we not doing”","A quiet morning and a whiteboard",false,""],
+  ["ex4","Jules","spark","storyteller","The Idea Cannon","wizard","pink",[8,2,7,3],"Ten options when everyone else sees one","Maintenance work","Starts brainstorms with a ridiculous idea on purpose","Live jams with design",false,""],
+  ["ex5","Leo","oracle","skeptic","The Query Whisperer","owl","indigo",[8,6,2,4],"Answers “is it working?” with real numbers","Decisions made before the data is in","Shares a dashboard link instead of an opinion","Uninterrupted SQL time",false,""],
+  ["ex6","Mina","whisperer","scout","The Voice of the User","bear","amber",[4,3,5,8],"Knows the top ten customer complaints by heart","Roadmaps built from internal opinions","Plays a customer clip at the start of every review","Three customer calls a week",false,""],
+  ["ex7","Theo","builder","finisher","The Operator","robot","slate",[3,10,2,5],"Turns chaos into a weekly rhythm","Changing priorities mid-sprint","Creates the template everyone ends up using","Stable scope and a good checklist",false,""],
+  ["ex8","Rae","spark","cartographer","The Moonshot","astronaut","lime",[10,2,5,3],"Sees where the market is going in three years","Incremental roadmaps","Ends strategy reviews with “what if we 10x this?”","Offsites and blank-slate planning",false,""],
+];
+const SAMPLE = Object.fromEntries(SAMPLE_ROWS.map(r => [r[0], {primary:r[2], secondary:r[3], title:r[4], type:r[5], color:r[6], stats:{strategize:r[7][0], execute:r[7][1], influence:r[7][2], connect:r[7][3]}, superpower:r[8], kryptonite:r[9], move:r[10], powerup:r[11], stress:A[r[2]].stress, stressDesc:A[r[2]].stressDesc, isLead:r[12], leadStyle:r[13], example:r[1], updatedAt:+r[0].slice(2)}]));
+
+const QS = [
+  {q:"A vague exec ask lands in your inbox: “We need a strategy for SMB.” What's your first move?", o:[
+    ["Draft a one-page map of the problem space and the options", {cartographer:2}],
+    ["Brainstorm five bold bets nobody has considered", {spark:2}],
+    ["Get three SMB customers on the phone this afternoon", {whisperer:1, scout:1}],
+    ["Find out who owns the decision and when it's due", {conductor:2}]]},
+  {q:"It's a project kickoff. Where are you most likely to be?", o:[
+    ["Making sure every voice in the room gets heard", {glue:1, conductor:1}],
+    ["Pushing for a decision before anyone leaves", {driver:2}],
+    ["Asking “what would make this fail?”", {skeptic:2}],
+    ["Telling the story of why this matters", {storyteller:2}]]},
+  {q:"Two days before launch, you're most likely…", o:[
+    ["Clicking through every edge case one more time", {finisher:2}],
+    ["Polishing the launch narrative and exec update", {storyteller:2}],
+    ["Checking the runbook and who's on call", {builder:2}],
+    ["Sanity-checking the instrumentation and dashboards", {oracle:2}]]},
+  {q:"Colleagues most often message you to…", o:[
+    ["Ask what the data says", {oracle:2}],
+    ["Ask what customers actually think", {whisperer:2}],
+    ["Help unstick a conflict between teams", {glue:2}],
+    ["Get a quick gut check on an idea", {skeptic:1, spark:1}]]},
+  {q:"Which document do you most enjoy making?", o:[
+    ["A strategy memo with a clear “why now”", {cartographer:1, storyteller:1}],
+    ["A crisp operating cadence or process", {builder:2}],
+    ["A competitive teardown", {scout:2}],
+    ["A decision log with owners and dates", {conductor:2}]]},
+  {q:"A teammate pitches a wild idea in review. Your gut reaction:", o:[
+    ["“Yes, and what if we went even further…”", {spark:2}],
+    ["“Interesting. What's the evidence?”", {skeptic:1, oracle:1}],
+    ["“Who could we pilot this with?”", {scout:1, whisperer:1}],
+    ["“What's the smallest version we could ship in two weeks?”", {driver:1, builder:1}]]},
+  {q:"What frustrates you most at work?", o:[
+    ["Endless discussion with no decision", {driver:2}],
+    ["Shipping something sloppy", {finisher:2}],
+    ["People talking past each other", {glue:1, conductor:1}],
+    ["Decisions made on vibes instead of evidence", {oracle:1, skeptic:1}]]},
+  {q:"Your ideal week has a lot of…", o:[
+    ["Customer and partner calls", {scout:1, whisperer:1}],
+    ["Long blocks of deep thinking time", {cartographer:2}],
+    ["Working sessions with design and engineering", {builder:1, finisher:1}],
+    ["1:1s and unblocking other people", {glue:1, conductor:1}]]},
+  {q:"Your roadmap review goes badly. Leadership isn't convinced. Next you…", o:[
+    ["Rewrite the narrative, because the story didn't land", {storyteller:2}],
+    ["Go back and pressure-test your own assumptions", {skeptic:2}],
+    ["Pull more data until the case is undeniable", {oracle:2}],
+    ["Bring a real customer to the next review", {whisperer:1, scout:1}]]},
+  {q:"You hear about a hot new startup in your space. You…", o:[
+    ["Sign up that night and DM their PM", {scout:2}],
+    ["Imagine three ways to leapfrog them", {spark:2}],
+    ["Ask how it changes your strategy map", {cartographer:2}],
+    ["Note it, then get back to shipping", {driver:1, finisher:1}]]},
+  {q:"In a heated debate, you tend to…", o:[
+    ["Steer to a decision, even if not everyone loves it", {driver:1, conductor:1}],
+    ["Name the tension and get people to hear each other", {glue:2}],
+    ["Poke holes in the strongest argument", {skeptic:2}],
+    ["Reframe it with an option nobody had considered", {spark:1, storyteller:1}]]},
+  {q:"Which compliment would you love most?", o:[
+    ["“You always see around corners.”", {cartographer:2}],
+    ["“You make the impossible feel obvious.”", {storyteller:2}],
+    ["“You never drop the ball.”", {finisher:1, builder:1}],
+    ["“You really get our users.”", {whisperer:2}]]},
+  {q:"A new PM joins the team. What do you give them first?", o:[
+    ["A tour of the key data and dashboards", {oracle:2}],
+    ["Intros to the people they need to know", {scout:1, glue:1}],
+    ["How our rituals work and how decisions get made", {builder:1, conductor:1}],
+    ["A stack of customer call recordings", {whisperer:2}]]},
+  {q:"Your PRDs are known for…", o:[
+    ["Edge cases nobody else thought of", {finisher:2}],
+    ["A compelling problem story up top", {storyteller:2}],
+    ["An owner and a date for every open question", {conductor:2}],
+    ["A bold “what if” section", {spark:2}]]},
+  {q:"A project is stalling. You…", o:[
+    ["Set a deadline and start making calls", {driver:2}],
+    ["Re-map the problem, since we might be solving the wrong thing", {cartographer:2}],
+    ["Put a weekly operating rhythm in place", {builder:2}],
+    ["Check in on how the team is actually doing", {glue:2}]]},
+  {q:"Be honest. Under real pressure, which trap do you fall into most?", o:[
+    ["Going quiet to think while people wait on me", {cartographer:1}],
+    ["Pushing too hard and running people over", {driver:1}],
+    ["Holding work until it's perfect", {finisher:1}],
+    ["Agreeing just to keep the peace", {glue:1}]]},
+  {q:"And your second most likely trap?", o:[
+    ["Chasing a new idea instead of finishing the current one", {spark:1}],
+    ["Saying yes to the loudest customer", {whisperer:1}],
+    ["Picking apart every plan", {skeptic:1}],
+    ["Sounding more certain than I am in the exec room", {storyteller:1}]]},
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+const str = (v, n) => (typeof v === "string" ? v : "").slice(0, n);
+function clean(c){
+  c = c && typeof c === "object" ? c : {};
+  const st = c.stats && typeof c.stats === "object" ? c.stats : {};
+  const primary = A[c.primary] ? c.primary : "cartographer";
+  return {
+    primary, secondary: A[c.secondary] && c.secondary !== primary ? c.secondary : "",
+    type: TYPE[c.type] ? c.type : defType(primary), color: PAL[c.color] ? c.color : defColor(primary),
+    title:str(c.title,40), superpower:str(c.superpower,160), kryptonite:str(c.kryptonite,160), move:str(c.move,160), powerup:str(c.powerup,160),
+    stress:str(c.stress,40), stressDesc:str(c.stressDesc,140),
+    stats:Object.fromEntries(DKEYS.map(k => [k, Math.max(0, Math.min(10, Math.round(+st[k] || 0)))])),
+    isLead:!!c.isLead, leadStyle: STYLE[c.leadStyle] ? c.leadStyle : "",
+    example: typeof c.example === "string" ? c.example : "", updatedAt: +c.updatedAt || 0,
+  };
+}
+
+/* ---------- confetti ---------- */
+const fx = $("#fx"), ctx = fx.getContext && fx.getContext("2d");
+let parts = [], fxRun = false;
+function burst(x, y, n = 90){
+  if (!ctx || reduced()) return;
+  const cols = Object.values(PAL).map(p => p.b);
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 7;
+    parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 5, r:3 + Math.random()*4, c:cols[i % cols.length], rot:Math.random()*6, vr:(Math.random()-.5)*.4, life:1});
+  }
+  if (!fxRun){ fxRun = true; requestAnimationFrame(tick); }
+}
+function tick(){
+  const dpr = window.devicePixelRatio || 1;
+  if (fx.width !== innerWidth*dpr){ fx.width = innerWidth*dpr; fx.height = innerHeight*dpr; }
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+  for (const p of parts){
+    p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .009;
+    ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life*1.5)); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r); ctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(tick); else { fxRun = false; ctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+function burstAt(el, n){ if (!el) return; const r = el.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/3, n); }
+
+/* ---------- state ---------- */
+const blank = () => ({primary:"cartographer", secondary:"", type:"", color:"", typePicked:false, colorPicked:false, title:"", superpower:"", kryptonite:"", move:"", powerup:"", stats:{strategize:5,execute:5,influence:5,connect:5}, stress:"The Hermit", stressDesc:"Withdraws to think while the team waits", isLead:false, leadStyle:"coaching", answers:[], scores:null});
+let draft = Object.assign(blank(), store.get("ad-draft") || {});
+if (!Array.isArray(draft.answers)) draft.answers = [];
+const effType = () => TYPE[draft.type] ? draft.type : defType(draft.primary);
+const effColor = () => PAL[draft.color] ? draft.color : defColor(draft.primary);
+let cards = {}, votes = {};
+let db = null, user = null, myId = null, amOwner = false;
+let sampleOn = false;
+let guess = {order:[], i:0, revealed:false, deal:true};
+let battle = {boss:Math.floor(Math.random()*BOSSES.length), stressed:false, party:new Set(), tokens:{}, buff:0, secs:600, running:false, iv:null, drop:true};
+let dealDeck = true;
+const renderTok = {deck:0, guess:0, party:0, charter:0};
+
+const allCards = () => sampleOn ? {...SAMPLE, ...cards} : cards;
+async function names(ids){
+  const real = ids.filter(id => !SAMPLE[id]);
+  let ps = {};
+  if (user && real.length){ try { ps = await user.profiles(real); } catch {} }
+  return ps;
+}
+const nm = (ps, id) => SAMPLE[id] ? `${SAMPLE[id].example} (example)` : ((ps[id] && ps[id].name) || (id === myId ? "You" : "Player"));
+
+/* ---------- card ---------- */
+function cardHTML(c, opts = {}){
+  c = clean(c);
+  const a = A[c.primary], sec = c.secondary && A[c.secondary];
+  const f = (label, v) => `<div class="fl"><span class="eyebrow">${label}</span><p class="${v ? "" : "empty"}">${v ? esc(v) : "Not filled in yet"}</p></div>`;
+  const who = opts.hideName ? `<span class="hidden-name">? ? ?</span>`
+    : (opts.name !== undefined ? `${opts.avatar ? `<img src="${esc(opts.avatar)}" alt="">` : ""}<span>${esc(opts.name)}</span>` : "");
+  const lead = c.isLead ? `<span class="chip lead">LEAD${c.leadStyle ? " · " + STYLE[c.leadStyle].name.toUpperCase() : ""}</span>` : "";
+  return `<article class="tcard${opts.cls ? " " + opts.cls : ""}" style="--d:${DOMAINS[a.domain].color}${opts.delay ? `;animation-delay:${opts.delay}ms` : ""}">
+    <div class="art" data-key="${c.type}|${c.color}|${c.primary}|${c.isLead}|${c.leadStyle}">
+      <span class="sigil" aria-hidden="true">${a.sigil}</span>${lead}
+      ${charSVG(c.type, c.color, {seed: opts.seed ?? hash(c.title + c.type), cls: opts.hop ? "hop" : "", label: `${TYPE[c.type].name} character`})}
+    </div>
+    <div class="band"><div class="cls">${esc(a.name)}${sec ? " / " + esc(short(sec.id)) : ""}</div><h3>${esc(c.title || a.name)}</h3></div>
+    ${who ? `<div class="who">${who}${c.example ? `<span class="chip ex" style="margin-left:auto">EXAMPLE</span>` : ""}</div>` : ""}
+    <div class="bars">${DKEYS.map(k => `<span>${DOMAINS[k].label.toUpperCase()}</span><div class="bar"><i style="width:${c.stats[k]*10}%;background:${DOMAINS[k].color}"></i></div><span>${c.stats[k]}</span>`).join("")}</div>
+    <div class="fields">${f("Superpower", c.superpower)}${f("Kryptonite", c.kryptonite)}${f("Signature move", c.move)}${f("Power-up", c.powerup)}</div>
+    <div class="stress"><div class="eyebrow">Stress mode · ${esc(c.stress || a.stress)}</div>${esc(c.stressDesc || a.stressDesc)}</div>
+    ${opts.foot ? `<div class="foot">${opts.foot}</div>` : ""}
+  </article>`;
+}
+const draftCard = () => ({...draft, type: effType(), color: effColor()});
+
+/* ---------- QUESTIONNAIRE ---------- */
+const MAXPTS = Object.fromEntries(ARCH.map(a => [a.id, QS.reduce((t,q) => t + Math.max(0, ...q.o.map(o => o[1][a.id] || 0)), 0)]));
+let step = "intro", qi = 0, lock = false, lastDir = 1;
+
+function scoreAnswers(ans){
+  const raw = Object.fromEntries(ARCH.map(a => [a.id, 0]));
+  ans.forEach((ai, n) => { if (ai == null || !QS[n] || !QS[n].o[ai]) return; const pts = QS[n].o[ai][1]; for (const k in pts) raw[k] += pts[k]; });
+  return Object.fromEntries(ARCH.map(a => [a.id, MAXPTS[a.id] ? raw[a.id] / MAXPTS[a.id] : 0]));
+}
+const ranked = pct => ARCH.map(a => a.id).sort((x,y) => pct[y] - pct[x] || ARCH.findIndex(a => a.id === x) - ARCH.findIndex(a => a.id === y));
+function allocate(pct){
+  const w = {};
+  DKEYS.forEach(k => { const ids = ARCH.filter(a => a.domain === k); w[k] = Math.pow(ids.reduce((t,a) => t + pct[a.id], 0) / ids.length + .05, 1.5); });
+  const sum = DKEYS.reduce((t,k) => t + w[k], 0), out = {}, rem = [];
+  DKEYS.forEach(k => { const r = w[k] / sum * BUDGET; out[k] = Math.min(10, Math.max(1, Math.floor(r))); rem.push([k, r - Math.floor(r)]); });
+  let used = DKEYS.reduce((t,k) => t + out[k], 0), guard = 0;
+  rem.sort((a,b) => b[1] - a[1]);
+  while (used < BUDGET && guard++ < 50) for (const [k] of rem) { if (used >= BUDGET) break; if (out[k] < 10) { out[k]++; used++; } }
+  while (used > BUDGET && guard++ < 100) { const k = DKEYS.reduce((m,x) => out[x] > out[m] ? x : m, DKEYS[0]); out[k]--; used--; }
+  return out;
+}
+function finishQuiz(){
+  const pct = scoreAnswers(draft.answers), r = ranked(pct);
+  draft.scores = Object.fromEntries(Object.entries(pct).map(([k,v]) => [k, Math.round(v*100)]));
+  draft.primary = r[0]; draft.secondary = r[1];
+  if (!draft.typePicked) draft.type = defType(r[0]);
+  if (!draft.colorPicked) draft.color = defColor(r[0]);
+  draft.stats = allocate(pct);
+  draft.stress = A[r[0]].stress; draft.stressDesc = A[r[0]].stressDesc;
+  step = "result"; save_local(); dirtyIfSaved();
+  renderQuiz(true);
+  window.scrollTo({top:0, behavior: reduced() ? "auto" : "smooth"});
+  setTimeout(() => burstAt($("#preview .tcard"), 140), 450);
+}
+const answeredCount = () => draft.answers.filter(x => x != null).length;
+function renderQuiz(reveal){
+  const quiz = $("#quiz"), res = $("#result");
+  if (step === "result"){
+    quiz.hidden = true; quiz.innerHTML = ""; res.hidden = false;
+    const head = $("#resultHead"); head.classList.remove("reveal"); if (reveal){ void head.offsetWidth; head.classList.add("reveal"); }
+    syncForm(reveal); return;
+  }
+  quiz.hidden = false; res.hidden = true;
+  if (step === "intro"){
+    const n = answeredCount(), done = n >= QS.length;
+    const line = ["explorer","wizard","robot","fox","owl","astronaut","dragon"];
+    const cols = ["teal","violet","slate","coral","indigo","lime","amber"];
+    quiz.innerHTML = `<div class="quiz-intro">
+      <div class="lineup" aria-hidden="true">${line.map((t,i) => `<div style="animation-delay:${i*70}ms">${charSVG(t, cols[i], {size:78, seed:i*7})}</div>`).join("")}</div>
+      <div class="eyebrow">Round 1 · about 5 minutes</div>
+      <h2>Which PM archetype are you?</h2>
+      <p>${QS.length} situations every product manager has been in. Pick the answer closest to what you'd <b>actually</b> do, not what you think you should do.</p>
+      <ul><li>Your answers become a main class, a sub-class, four stats and a stress mode.</li><li>Then you pick a character and tweak anything that doesn't feel right.</li><li>Nothing here feeds into reviews. It's a conversation starter.</li></ul>
+      <div class="row">
+        <button class="btn primary" id="qStart">${n && !done ? `Resume at question ${n+1}` : done ? "Retake the questionnaire" : "Start the questionnaire"}</button>
+        ${done ? `<button class="btn" id="qSeeCard">See my card</button>` : ""}
+        ${n && !done ? `<button class="btn ghost" id="qRestart">Start over</button>` : ""}
+      </div></div>`;
+    $("#qStart").onclick = () => { if (done) draft.answers = []; qi = done ? 0 : Math.min(n, QS.length-1); lastDir = 1; step = "q"; renderQuiz(); };
+    if ($("#qSeeCard")) $("#qSeeCard").onclick = () => { step = "result"; renderQuiz(); };
+    if ($("#qRestart")) $("#qRestart").onclick = () => { draft.answers = []; save_local(); qi = 0; lastDir = 1; step = "q"; renderQuiz(); };
+    return;
+  }
+  const Q = QS[qi], cur = draft.answers[qi];
+  quiz.innerHTML = `
+    <div class="qmeta"><span class="eyebrow">Question ${qi+1} of ${QS.length}</span><button class="btn ghost small" id="qBack">${qi === 0 ? "Back to intro" : "Previous question"}</button></div>
+    <div class="progress" aria-hidden="true"><i id="qProg" style="width:${(qi)/QS.length*100}%"></i></div>
+    <div class="qcard${lastDir < 0 ? " back" : ""}">
+      <h2 class="qtext">${esc(Q.q)}</h2>
+      <div class="opts" role="group" aria-label="Answers">${Q.o.map((o,i) => `<button type="button" class="opt" data-a="${i}" aria-pressed="${cur === i}"><kbd>${i+1}</kbd><span>${esc(o[0])}</span></button>`).join("")}</div>
+      <p class="muted" style="font-size:12.5px">Tip: press 1–4 on your keyboard to answer.</p>
+    </div>`;
+  $("#qBack").onclick = () => { if (lock) return; lastDir = -1; if (qi === 0) step = "intro"; else qi--; renderQuiz(); };
+  quiz.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.a));
+}
+function answer(i){
+  if (lock || step !== "q" || !QS[qi].o[i]) return;
+  lock = true;
+  draft.answers = draft.answers.slice(0, QS.length);
+  draft.answers[qi] = i; save_local();
+  const btns = document.querySelectorAll("#quiz .opt");
+  btns.forEach((b,j) => b.setAttribute("aria-pressed", j === i));
+  btns[i]?.classList.add("picked");
+  const prog = $("#qProg"); if (prog) prog.style.width = ((qi+1)/QS.length*100) + "%";
+  setTimeout(() => {
+    lock = false; lastDir = 1;
+    if (qi < QS.length - 1){ qi++; renderQuiz(); } else finishQuiz();
+  }, reduced() ? 0 : 260);
+}
+document.addEventListener("keydown", e => {
+  if ($("#v-forge").hidden || step !== "q" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[1-4]$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) { e.preventDefault(); answer(+e.key - 1); }
+});
+function renderMatches(){
+  const pct = draft.scores || {};
+  const a = A[draft.primary] || ARCH[0], s = draft.secondary && A[draft.secondary];
+  $("#resName").textContent = `You're ${a.name}`;
+  $("#resSub").textContent = (s ? `With a streak of ${s.name}. ` : "") + a.tag + ".";
+  const top = ARCH.map(x => x.id).filter(id => typeof pct[id] === "number").sort((x,y) => pct[y] - pct[x]).slice(0, 3);
+  $("#matches").className = "matches grow";
+  $("#matches").innerHTML = top.length
+    ? `<div class="eyebrow">Your top matches</div>` + top.map(id => `<div class="match"><span>${esc(A[id].name)}</span><div class="bar"><i style="width:${pct[id]}%;background:${DOMAINS[A[id].domain].color}"></i></div><output>${pct[id]}%</output></div>`).join("")
+    : `<p class="muted" style="font-size:13px">Take the questionnaire to see how strongly you match each class.</p>`;
+}
+
+/* ---------- FORGE (result editing) ---------- */
+const FIELDS = ["title","superpower","kryptonite","move","powerup","stress","stressDesc","secondary","leadStyle"];
+function buildForge(){
+  const opts = ARCH.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("");
+  $("#primary").innerHTML = opts;
+  $("#secondary").innerHTML = `<option value="">None</option>` + opts;
+  $("#leadStyle").innerHTML = STYLES.map(s => `<option value="${s.id}">${s.name}: ${s.note}</option>`).join("");
+  $("#primary").addEventListener("change", e => {
+    const prev = A[draft.primary], next = A[e.target.value];
+    if (!next) return;
+    if (!draft.stress || (prev && draft.stress === prev.stress)) { draft.stress = next.stress; draft.stressDesc = next.stressDesc; }
+    draft.primary = next.id;
+    if (draft.secondary === draft.primary) draft.secondary = "";
+    if (!draft.typePicked) draft.type = defType(next.id);
+    if (!draft.colorPicked) draft.color = defColor(next.id);
+    changed(); syncForm(); hopPreview();
+  });
+  $("#stats").innerHTML = DKEYS.map(k => `<div class="stat" style="--d:${DOMAINS[k].color}"><div class="nm">${DOMAINS[k].label}<small>${DOMAINS[k].src}</small></div><input type="range" id="st-${k}" min="0" max="10" step="1" aria-label="${DOMAINS[k].label}"><output id="o-${k}"></output></div>`).join("") + `<div class="budget" id="budget"></div>`;
+  DKEYS.forEach(k => $("#st-"+k).addEventListener("input", e => {
+    let v = Math.max(0, Math.min(10, Math.round(+e.target.value || 0)));
+    const others = DKEYS.filter(x => x !== k).reduce((t,x) => t + draft.stats[x], 0);
+    v = Math.min(v, BUDGET - others);
+    draft.stats[k] = v; e.target.value = v; syncStats(); changed();
+  }));
+  FIELDS.forEach(id => $("#"+id).addEventListener("input", e => { draft[id] = e.target.value; changed(); if (id === "secondary") renderMatches(); }));
+  $("#isLead").addEventListener("change", e => { draft.isLead = e.target.checked; $("#leadStyleWrap").hidden = !draft.isLead; changed(); });
+  $("#typePicker").addEventListener("click", e => {
+    const b = e.target.closest(".pick"); if (!b) return;
+    draft.type = b.dataset.t; draft.typePicked = true; changed(); syncPickers(); hopPreview();
+  });
+  $("#swatches").addEventListener("click", e => {
+    const b = e.target.closest(".sw"); if (!b) return;
+    draft.color = b.dataset.c; draft.colorPicked = true; changed(); syncPickers(); hopPreview();
+  });
+  $("#saveBtn").addEventListener("click", save);
+}
+function syncPickers(){
+  const t = effType(), c = effColor();
+  $("#typePicker").innerHTML = TYPES.map((x,i) => `<button type="button" class="pick" data-t="${x.id}" aria-pressed="${x.id === t}">${charSVG(x.id, c, {size:70, seed:i*5})}<span>${x.name}</span></button>`).join("");
+  $("#swatches").innerHTML = Object.entries(PAL).map(([k,p]) => `<button type="button" class="sw" data-c="${k}" style="background:${p.b}" aria-label="${p.n}" title="${p.n}" aria-pressed="${k === c}"></button>`).join("");
+}
+function syncStats(){
+  DKEYS.forEach(k => { $("#st-"+k).value = draft.stats[k]; $("#o-"+k).textContent = draft.stats[k]; });
+  const used = DKEYS.reduce((t,k) => t + draft.stats[k], 0);
+  const b = $("#budget");
+  b.className = "budget" + (used === BUDGET ? " full" : "");
+  b.innerHTML = `<span>Points spent <b>${used} / ${BUDGET}</b></span><span>${used < BUDGET ? (BUDGET-used) + " left to spend" : "All points spent"}</span>`;
+}
+function syncForm(anim){
+  $("#primary").value = draft.primary;
+  FIELDS.forEach(id => { const el = $("#"+id); if (el.value !== (draft[id] || "")) el.value = draft[id] || ""; });
+  [...$("#secondary").options].forEach(o => o.disabled = o.value === draft.primary);
+  $("#isLead").checked = !!draft.isLead; $("#leadStyleWrap").hidden = !draft.isLead;
+  syncStats(); syncPickers(); renderPreview(anim); renderMatches();
+}
+function renderPreview(anim){
+  const host = $("#preview"), oldArt = host.querySelector(".art");
+  host.innerHTML = cardHTML(draftCard(), {cls: anim ? "anim" : "", hop: anim, seed: 3});
+  const newArt = host.querySelector(".art");
+  if (!anim && oldArt && newArt && oldArt.dataset.key === newArt.dataset.key) newArt.replaceWith(oldArt);
+}
+function hopPreview(){
+  const svg = $("#preview svg.ch"); if (!svg) return;
+  svg.classList.remove("hop"); void svg.getBoundingClientRect(); svg.classList.add("hop");
+}
+let dirty = false;
+function save_local(){ store.set("ad-draft", draft); }
+function dirtyIfSaved(){ if (myId && cards[myId]) { dirty = true; setMsg("Unsaved changes. Save to update your card in the deck."); } }
+function changed(){ save_local(); renderPreview(); dirtyIfSaved(); }
+function setMsg(t, kind=""){ const m = $("#saveMsg"); m.textContent = t; m.className = "msg " + kind; }
+
+async function save(){
+  if (!db) { setMsg("The team deck isn't connected in this view, so your card is only saved in this browser.", "err"); return; }
+  if (!myId) { setMsg("Sign in to claude.ai to add your card to the team deck.", "err"); return; }
+  const used = DKEYS.reduce((t,k) => t + draft.stats[k], 0);
+  const btn = $("#saveBtn"); btn.disabled = true; setMsg("Saving…");
+  const c = clean(draftCard());
+  const body = {primary:c.primary, secondary:c.secondary, type:c.type, color:c.color, title:c.title, superpower:c.superpower, kryptonite:c.kryptonite, move:c.move, powerup:c.powerup, stats:c.stats, stress:c.stress, stressDesc:c.stressDesc, isLead:c.isLead, leadStyle:c.isLead ? (c.leadStyle || "coaching") : "", updatedAt:Date.now()};
+  try {
+    await db.doc("cards/" + myId).set(body);
+    dirty = false;
+    setMsg(used < BUDGET ? `Saved. You still have ${BUDGET-used} stat points to spend.` : "Saved to the team deck.", "ok");
+    burstAt(btn, 60); hopPreview();
+  } catch (e) {
+    setMsg(e && e.code === "invalid_argument" ? "You have view-only access. Ask the deck owner to make you a Contributor." : e && e.code === "quota_exceeded" ? "The deck is full. Ask the owner to remove old cards." : "Couldn't save just now. Try again in a moment.", "err");
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- DECK ---------- */
+async function renderDeck(){
+  const C = allCards();
+  const ids = Object.keys(C).sort((a,b) => (C[a].updatedAt||0) - (C[b].updatedAt||0));
+  $("#deckCount").textContent = Object.keys(cards).length;
+  $("#sampleBtn").textContent = sampleOn ? "Hide the sample team" : "Preview with a sample team";
+  $("#sampleBanner").innerHTML = sampleOn ? `<div class="banner"><span>Showing ${Object.keys(SAMPLE).length} example players so you can rehearse. They aren't saved and nobody else sees them.</span><button class="btn small" id="sampleOff">Hide examples</button></div>` : "";
+  if ($("#sampleOff")) $("#sampleOff").onclick = toggleSample;
+  const tok = ++renderTok.deck;
+  const ps = await names([...new Set([...ids, ...Object.keys(votes)])]);
+  if (tok !== renderTok.deck) return;
+  if (!ids.length){
+    $("#deckTop").innerHTML = "";
+    $("#deckGrid").innerHTML = `<div class="empty-state"><div class="lineup" aria-hidden="true">${["bear","knight","owl"].map((t,i) => charSVG(t, ["violet","indigo","teal"][i], {size:64, seed:i*9})).join("")}</div><h3>No cards in the deck yet</h3><p>Cards appear here as soon as people finish the questionnaire and save. Coverage, gaps and pairings fill in automatically.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#forge">Take the questionnaire</a><button class="btn" id="sampleEmpty">Preview with a sample team</button></div></div>`;
+    $("#sampleEmpty").onclick = toggleSample;
+    return;
+  }
+  const cc = Object.fromEntries(ids.map(id => [id, clean(C[id])]));
+  const tot = Object.fromEntries(DKEYS.map(k => [k, ids.reduce((t,id) => t + cc[id].stats[k], 0)]));
+  const max = Math.max(...DKEYS.map(k => tot[k]), 1);
+  const avg = k => (tot[k]/ids.length).toFixed(1);
+  const low = DKEYS.reduce((m,k) => tot[k] < tot[m] ? k : m, DKEYS[0]);
+  const prim = {}, any = {};
+  ids.forEach(id => { const c = cc[id]; prim[c.primary] = (prim[c.primary]||0)+1; [c.primary, c.secondary].filter(Boolean).forEach(x => (any[x] = any[x] || []).push(id)); });
+  const stratShare = ids.filter(id => A[cc[id].primary].domain === "strategize").length / ids.length;
+  const missing = ARCH.filter(a => !any[a.id]);
+  const flags = [`<div class="flag"><b>Thinnest domain: ${DOMAINS[low].label}.</b> Average ${avg(low)} per person. Ask who will cover it on the next big project.</div>`];
+  if (ids.length >= 3 && stratShare >= .5) flags.push(`<div class="flag"><b>Apollo team warning.</b> Half or more of the team chose a Strategize main class. Belbin found teams heavy on clever thinkers often argue more and finish less.</div>`);
+  if (!any.glue && !any.conductor && ids.length >= 3) flags.push(`<div class="flag"><b>No Glue or Conductor.</b> Nobody has claimed a role focused on team climate or coordination.</div>`);
+  if (!any.finisher && !any.builder && ids.length >= 3) flags.push(`<div class="flag"><b>Who closes the loop?</b> No Builder or Finisher in the deck.</div>`);
+
+  const pairs = PAIRS.map(p => {
+    const combos = []; (any[p.a]||[]).forEach(x => (any[p.b]||[]).forEach(y => { if (x !== y) combos.push(`${nm(ps,x)} + ${nm(ps,y)}`); }));
+    return combos.length ? `<div class="pair"><span class="k ${p.kind}">${PAIR_LABEL[p.kind].toUpperCase()}</span><div><b>${short(p.a)} ↔ ${short(p.b)}</b><div class="who">${esc(combos.slice(0,3).join(" · "))}${combos.length > 3 ? ` +${combos.length-3} more` : ""}</div><div class="muted" style="font-size:12.5px">${p.note}</div></div></div>` : "";
+  }).filter(Boolean);
+
+  const leads = ids.filter(id => cc[id].isLead);
+  const voteHTML = leads.map(lid => {
+    const tally = Object.fromEntries(STYLES.map(s => [s.id, 0]));
+    if (!SAMPLE[lid]) Object.values(votes).forEach(v => { const pick = v && v.picks && v.picks[lid]; if (Object.prototype.hasOwnProperty.call(tally, pick)) tally[pick]++; });
+    const n = Object.values(tally).reduce((a,b) => a+b, 0), mx = Math.max(...Object.values(tally), 1);
+    const mine = (votes[myId] && votes[myId].picks && votes[myId].picks[lid]) || "";
+    const self = cc[lid].leadStyle ? STYLE[cc[lid].leadStyle].name : "not set";
+    const control = SAMPLE[lid] ? `<p class="muted" style="font-size:12.5px">Voting is off for example players.</p>`
+      : lid === myId ? `<p class="muted" style="font-size:12.5px">You can't vote on your own style. Your team's votes appear here.</p>`
+      : `<select data-vote="${esc(lid)}" aria-label="Your vote"><option value="">Cast your vote…</option>${STYLES.map(s => `<option value="${s.id}" ${mine===s.id?"selected":""}>${s.name}</option>`).join("")}</select>`;
+    return `<div class="panel grow"><div class="eyebrow">Leadership style · ${esc(nm(ps,lid))}</div>
+      <p style="font-size:13px">They think they use <b>${esc(self)}</b> most. What does the team see most often?</p>${control}
+      <div class="vote">${STYLES.map(s => `<div class="vote-row"><span>${s.name}</span><div class="bar"><i style="width:${tally[s.id]/mx*100}%"></i></div><output>${tally[s.id]}</output></div>`).join("")}</div>
+      <p class="muted" style="font-size:12px">${n} vote${n===1?"":"s"}. This page shows totals only.</p></div>`;
+  }).join("");
+
+  $("#deckTop").innerHTML = `
+    <div class="panel grow"><div class="eyebrow">Domain coverage · ${ids.length} player${ids.length===1?"":"s"}</div>
+      ${DKEYS.map(k => `<div class="cov"><span>${DOMAINS[k].label}</span><div class="bar"><i style="width:${tot[k]/max*100}%;background:${DOMAINS[k].color}"></i></div><output>${avg(k)}</output></div>`).join("")}
+      <p class="muted" style="font-size:12px">Average points per person.</p>
+      ${flags.join("")}
+    </div>
+    <div class="panel"><div class="eyebrow">Classes in play</div>
+      <div class="tally">${ARCH.map(a => any[a.id] ? `<span style="--d:${DOMAINS[a.domain].color}">${esc(short(a.id))}<em>${prim[a.id]||0} main · ${any[a.id].length-(prim[a.id]||0)} sub</em></span>` : "").join("")}</div>
+      ${missing.length ? `<div class="eyebrow" style="margin-top:4px">Not claimed by anyone</div><div class="tally">${missing.map(a => `<span class="miss" style="--d:${DOMAINS[a.domain].color}">${esc(short(a.id))}</span>`).join("")}</div>` : `<p class="muted">Every class is claimed by someone.</p>`}
+    </div>
+    <div class="panel"><div class="eyebrow">Pairings on this team</div>
+      ${pairs.length ? `<div class="pairs">${pairs.join("")}</div>` : `<p class="muted" style="font-size:13px">No known synergies or clashes yet. They appear when two different people hold both classes in a pair.</p>`}
+    </div>
+    ${voteHTML}`;
+  document.querySelectorAll("[data-vote]").forEach(sel => sel.addEventListener("change", e => castVote(e.target.dataset.vote, e.target.value)));
+
+  const deal = dealDeck; dealDeck = false;
+  $("#deckGrid").innerHTML = `<div class="deck-grid">${ids.map((id,i) => {
+    const p = ps[id] || {};
+    const foot = amOwner && db && id !== myId && !SAMPLE[id] ? `<span class="muted" style="font-size:12px">Owner tools</span><button class="btn small ghost" data-del="${esc(id)}">Remove card</button>` : "";
+    return cardHTML(cc[id], {name:nm(ps,id), avatar:p.avatarUrl, foot, cls: deal ? "deal" : "", delay: deal ? i*70 : 0, seed: hash(id)});
+  }).join("")}</div>`;
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+    if (b.dataset.confirm !== "1"){ b.dataset.confirm = "1"; b.textContent = "Click again to remove"; return; }
+    try { await db.doc("cards/" + b.dataset.del).delete(); } catch { b.textContent = "Couldn't remove"; }
+  }));
+}
+async function castVote(leadId, style){
+  if (!db || !myId || SAMPLE[leadId]) return;
+  const picks = {...((votes[myId] && votes[myId].picks) || {})};
+  if (STYLE[style]) picks[leadId] = style; else delete picks[leadId];
+  try { await db.doc("votes/" + myId).set({picks}); } catch {}
+}
+/* ---------- resets ---------- */
+function renderResetCtl(){ $("#resetDeckBtn").hidden = !(amOwner && db); }
+function askResetDeck(){
+  const n = Object.keys(cards).length, v = Object.keys(votes).length;
+  const box = $("#resetConfirm");
+  if (!n && !v){ box.innerHTML = `<div class="banner"><span>The deck is already empty.</span><button class="btn small ghost" id="resetNo">OK</button></div>`; $("#resetNo").onclick = () => box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="banner warn"><span><b>Reset all cards?</b> This deletes ${n} card${n===1?"":"s"}, ${v} leadership vote${v===1?"":"s"} and every charter vote and signature, for everyone, including you. It can't be undone. People keep their drafts in their own browsers and can save again.</span>
+    <span class="row"><button class="btn danger small" id="resetYes">Reset all ${n} card${n===1?"":"s"}</button><button class="btn ghost small" id="resetNo">Cancel</button></span></div>`;
+  $("#resetNo").onclick = () => box.innerHTML = "";
+  $("#resetYes").onclick = resetDeck;
+}
+async function resetDeck(){
+  const box = $("#resetConfirm"), yes = $("#resetYes");
+  if (yes){ yes.disabled = true; yes.textContent = "Removing…"; }
+  let failed = 0;
+  for (const id of Object.keys(cards)) { try { await db.doc("cards/" + id).delete(); } catch { failed++; } }
+  for (const id of Object.keys(votes)) { try { await db.doc("votes/" + id).delete(); } catch { failed++; } }
+  for (const id of Object.keys(charters)) { try { await db.doc("charter/" + id).delete(); } catch { failed++; } }
+  charterDraft = null; charterCelebrated = false;
+  battle.party.clear(); battle.tokens = {}; guess = {order:[], i:0, revealed:false, deal:true};
+  box.innerHTML = failed
+    ? `<div class="banner warn"><span><b>${failed} item${failed===1?"":"s"} couldn't be removed.</b> Try the reset again in a moment.</span><button class="btn small ghost" id="resetNo">Dismiss</button></div>`
+    : `<div class="banner"><span>The deck is empty and ready for a new session.</span><button class="btn small ghost" id="resetNo">Dismiss</button></div>`;
+  $("#resetNo").onclick = () => box.innerHTML = "";
+}
+function askResetMine(fromDeck){
+  const box = fromDeck ? $("#resetConfirm") : $("#mineConfirmForge");
+  const saved = !!(myId && cards[myId]);
+  box.innerHTML = `<div class="banner warn"${fromDeck ? "" : ` style="margin:12px 0 0"`}><span><b>Reset your card?</b> Your answers, character, stats and text go back to blank${saved ? ", and your card is removed from the team deck" : ""}. You can take the questionnaire again any time.</span>
+    <span class="row"><button class="btn danger small" id="mineYes">Reset my card</button><button class="btn ghost small" id="mineNo">Cancel</button></span></div>`;
+  $("#mineNo").onclick = () => box.innerHTML = "";
+  $("#mineYes").onclick = async () => {
+    const yes = $("#mineYes"); yes.disabled = true; yes.textContent = "Resetting…";
+    if (saved && db){ try { await db.doc("cards/" + myId).delete(); if (charters[myId]) await db.doc("charter/" + myId).delete(); charterDraft = null; } catch {
+      box.innerHTML = `<div class="banner warn"><span><b>Couldn't reset your card.</b> Try again in a moment.</span><button class="btn small ghost" id="mineNo">Dismiss</button></div>`;
+      $("#mineNo").onclick = () => box.innerHTML = ""; return; } }
+    draft = blank(); dirty = false; save_local(); syncForm();
+    qi = 0; lastDir = 1; step = "intro"; renderQuiz();
+    setMsg("Your draft is kept in this browser until you save.");
+    if (fromDeck){ box.innerHTML = `<div class="banner"><span>Your card was reset.</span><span class="row"><a class="btn small primary" href="#forge">Take the questionnaire</a><button class="btn small ghost" id="mineNo">Dismiss</button></span></div>`; $("#mineNo").onclick = () => box.innerHTML = ""; }
+    else { box.innerHTML = ""; window.scrollTo(0, 0); }
+  };
+}
+$("#resetDeckBtn").onclick = askResetDeck;
+document.querySelectorAll("[data-reset-mine]").forEach(b => b.onclick = () => askResetMine(!!b.closest("#v-deck")));
+
+function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); }
+
+/* ---------- GUESS WHO ---------- */
+function shuffle(){
+  const ids = Object.keys(allCards());
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  guess = {order:ids, i:0, revealed:false, deal:true}; renderGuess();
+}
+async function renderGuess(){
+  const body = $("#guessBody"), C = allCards(), total = Object.keys(C).length;
+  const order = guess.order.filter(id => C[id]);
+  if (!total){ body.innerHTML = `<div class="empty-state"><h3>Nothing to guess yet</h3><p>Guess who works best with at least three saved cards. Ask everyone to take the questionnaire first, or rehearse with the sample team.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#forge">Take the questionnaire</a><button class="btn" id="gSample">Rehearse with the sample team</button></div></div>`; $("#gSample").onclick = () => { toggleSample(); renderGuess(); }; return; }
+  if (!order.length){ body.innerHTML = `<div class="empty-state"><h3>${total} card${total===1?"":"s"} ready</h3><p>Shuffle the deck to start. Names stay hidden until you reveal each one.</p><button class="btn primary" id="startGuess">Shuffle and start</button></div>`; $("#startGuess").onclick = shuffle; return; }
+  const i = Math.min(guess.i, order.length - 1), id = order[i];
+  const tok = ++renderTok.guess;
+  const ps = await names([id]), p = ps[id] || {};
+  if (tok !== renderTok.guess) return;
+  const deal = guess.deal; guess.deal = false;
+  const pop = guess.pop; guess.pop = false;
+  body.innerHTML = `<div class="stage">
+    <div>${cardHTML(C[id], {hideName:!guess.revealed, name:nm(ps,id), avatar:p.avatarUrl, cls: deal ? "deal" : "", seed: hash(id), hop: pop})}</div>
+    <div class="guess-side">
+      <div class="counter">Card ${i+1} of ${order.length}</div>
+      <div class="reveal-name${pop ? " pop" : ""}" id="revealName">${guess.revealed ? `${p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="">` : ""}<span>${esc(nm(ps,id))}</span>` : `<span class="hidden-name">Who is it?</span>`}</div>
+      <div class="row">
+        <button class="btn primary" id="gReveal">${guess.revealed ? "Hide name" : "Reveal"}</button>
+        <button class="btn" id="gPrev" ${i===0?"disabled":""}>Previous</button>
+        <button class="btn" id="gNext" ${i>=order.length-1?"disabled":""}>Next card</button>
+      </div>
+      <div class="panel" style="margin-top:8px">
+        <h3>Debrief prompts</h3>
+        <ol class="tips">
+          <li>Did everyone guess right instantly? Self-image and team view match.</li>
+          <li>Did nobody guess right? Ask the team what they see instead, gently.</li>
+          <li>Let teammates buff one stat: "You underrated your Influence, it's an 8."</li>
+          <li>Expect stats to be easy to guess and stress modes to surprise people. Others read visible traits well and inner states poorly.</li>
+        </ol>
+      </div>
+    </div></div>`;
+  if (pop) burstAt($("#revealName"), 70);
+  $("#gReveal").onclick = () => { guess.revealed = !guess.revealed; guess.pop = guess.revealed; renderGuess(); };
+  $("#gPrev").onclick = () => { guess.i = Math.max(0, i-1); guess.revealed = false; guess.deal = true; renderGuess(); };
+  $("#gNext").onclick = () => { guess.i = Math.min(order.length-1, i+1); guess.revealed = false; guess.deal = true; renderGuess(); };
+}
+
+/* ---------- BOSS BATTLE ---------- */
+function renderBoss(){
+  const b = BOSSES[battle.boss], el = $("#boss");
+  el.className = "boss" + (battle.drop ? " drop" : ""); battle.drop = false;
+  el.innerHTML = `<div class="eyebrow">Boss ${battle.boss+1} of ${BOSSES.length}</div><h2>${esc(b.t)}</h2><p>${esc(b.p)}</p>${battle.stressed ? `<div class="twist"><b>Stress event</b><p>${esc(b.twist)} Every player acts in their stress mode for the next two minutes.</p></div>` : ""}`;
+}
+async function renderParty(){
+  const C = allCards(), ids = Object.keys(C);
+  [...battle.party].forEach(id => { if (!C[id]) battle.party.delete(id); });
+  $("#partyCount").textContent = `${battle.party.size} selected`;
+  if (!ids.length){ $("#party").innerHTML = `<p class="muted" style="font-size:13px">Saved cards show up here as players. Until then, run the battle with everyone in the room, or turn on the sample team in Team deck.</p>`; $("#partyCov").innerHTML = ""; return; }
+  const tok = ++renderTok.party;
+  const ps = await names(ids);
+  if (tok !== renderTok.party) return;
+  $("#party").innerHTML = ids.map(id => {
+    const c = clean(C[id]), a = A[c.primary], on = battle.party.has(id);
+    const t = battle.tokens[id] ?? 3;
+    return `<div class="member${on ? " on" : ""}"><input type="checkbox" data-pick="${esc(id)}" ${on?"checked":""} aria-label="Add ${esc(nm(ps,id))} to the party">
+      ${charSVG(c.type, c.color, {size:40, seed:hash(id)})}
+      <div class="nm">${esc(nm(ps,id))}<small>${esc(c.title || a.name)} · ${esc(short(a.id))}</small>${battle.stressed && on ? `<small class="st">Now playing: ${esc(c.stress || a.stress)}. ${esc(c.stressDesc || a.stressDesc)}</small>` : ""}</div>
+      ${on ? `<div class="tokens" aria-label="Speaking tokens left: ${t}">${[0,1,2].map(n => `<button data-tok="${esc(id)}" data-n="${n}" class="${n < t ? "" : "spent"}" aria-label="Speaking token ${n+1}"></button>`).join("")}</div>` : ``}
+    </div>`;
+  }).join("");
+  const party = [...battle.party];
+  if (party.length){
+    const tot = Object.fromEntries(DKEYS.map(k => [k, party.reduce((s,id) => s + clean(C[id]).stats[k], 0)]));
+    const mx = Math.max(...DKEYS.map(k => tot[k]), 1);
+    $("#partyCov").innerHTML = `<div class="eyebrow">Party coverage</div>` + DKEYS.map(k => `<div class="cov"><span>${DOMAINS[k].label}</span><div class="bar"><i style="width:${tot[k]/mx*100}%;background:${DOMAINS[k].color}"></i></div><output>${tot[k]}</output></div>`).join("") + (party.length > 4 ? `<div class="flag"><b>Party of ${party.length}.</b> Keep it to 3–4 so everyone gets airtime.</div>` : "");
+  } else $("#partyCov").innerHTML = "";
+  document.querySelectorAll("[data-pick]").forEach(cb => cb.onchange = () => { cb.checked ? battle.party.add(cb.dataset.pick) : battle.party.delete(cb.dataset.pick); renderParty(); });
+  document.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { const id = b.dataset.tok, n = +b.dataset.n; const t = battle.tokens[id] ?? 3; battle.tokens[id] = n < t ? t - 1 : t + 1; battle.tokens[id] = Math.max(0, Math.min(3, battle.tokens[id])); renderParty(); });
+}
+const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function setTimer(){ const el = $("#timer"); el.textContent = fmt(battle.secs); el.classList.toggle("low", battle.running && battle.secs <= 60); }
+function buildBattle(){
+  renderBoss();
+  $("#drawBtn").onclick = () => { let n; do { n = Math.floor(Math.random()*BOSSES.length); } while (n === battle.boss && BOSSES.length > 1); battle.boss = n; battle.stressed = false; battle.tokens = {}; battle.drop = true; renderBoss(); renderParty(); };
+  $("#stressBtn").onclick = () => {
+    battle.stressed = true; renderBoss(); renderParty();
+    const el = $("#boss"); el.classList.remove("stressed"); void el.offsetWidth; el.classList.add("stressed");
+    const f = $("#flash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+  };
+  $("#timerBtn").onclick = () => {
+    if (battle.running){ clearInterval(battle.iv); battle.running = false; $("#timerBtn").textContent = "Resume"; setTimer(); return; }
+    if (!battle.secs) battle.secs = 600;
+    battle.running = true; $("#timerBtn").textContent = "Pause";
+    const end = Date.now() + battle.secs * 1000;
+    battle.iv = setInterval(() => { battle.secs = Math.max(0, Math.ceil((end - Date.now()) / 1000)); setTimer(); if (!battle.secs){ clearInterval(battle.iv); battle.running = false; $("#timerBtn").textContent = "Start"; setTimer(); burstAt($("#timer"), 50); } }, 250);
+  };
+  $("#timerReset").onclick = () => { clearInterval(battle.iv); battle.running = false; battle.secs = 600; setTimer(); $("#timerBtn").textContent = "Start"; };
+  $("#buffBtn").onclick = () => {
+    battle.buff += 5; $("#buff").textContent = "+" + battle.buff;
+    if (!reduced()){ const s = document.createElement("span"); s.className = "float"; s.textContent = "+5"; $("#scoreBox").appendChild(s); setTimeout(() => s.remove(), 1000); }
+  };
+  $("#buffReset").onclick = () => { battle.buff = 0; $("#buff").textContent = "+0"; };
+}
+
+/* ---------- TEAM CHARTER ---------- */
+// Hogan derailers cluster into Horney's three moves under pressure.
+const STRESS_GROUP = {cartographer:"away", skeptic:"away", scout:"away", driver:"against", storyteller:"against", spark:"against", oracle:"against", builder:"toward", finisher:"toward", conductor:"toward", glue:"toward", whisperer:"toward"};
+const SG = {
+  away:{label:"Pull away", color:"var(--strat)", head:"Under pressure, this team goes quiet.", body:"People retreat to think, critique from a distance or go looking for more input. Watch for silent channels and decisions stuck behind someone who is “still thinking.”", fix:"In a crisis, huddle for 10 minutes every day so nobody disappears."},
+  against:{label:"Push against", color:"var(--infl)", head:"Under pressure, this team gets loud.", body:"Big moves, bold claims and competing ideas. Watch for steamrolled teammates and confident plans built on thin evidence.", fix:"In a crisis, one voice at a time, and critique waits until a plan exists."},
+  toward:{label:"Hold on tight", color:"var(--conn)", head:"Under pressure, this team over-functions.", body:"More process, more polish, more yes. Watch for bottlenecks, false consensus and saying yes to everyone outside the team.", fix:"Decide together what “good enough to ship” means before the pressure hits."},
+};
+const TEAM_TYPES = {
+  strategize:{name:"The Observatory", line:"A team that sees what's coming before anyone else."},
+  execute:{name:"The Engine Room", line:"A team that turns plans into shipped work."},
+  influence:{name:"The Broadcast", line:"A team that moves people with a story."},
+  connect:{name:"The Village", line:"A team that runs on trust and knows its users by name."},
+  balanced:{name:"The Guild", line:"A well-rounded team with every craft covered."},
+};
+const SECOND_LINE = {strategize:"with a strategist's eye", execute:"with a builder's follow-through", influence:"with a storyteller's reach", connect:"with a host's warmth"};
+const LEAD_ADVICE = {
+  strategize:"The team is thinnest on Strategize, so it needs you to supply the “why” and the direction. Goleman's Visionary style fits.",
+  execute:"The team is thinnest on Execute, so it needs structure from you: clear priorities, owners and dates. Use Pacesetting sparingly; it drains climate.",
+  influence:"The team is thinnest on Influence, so be its megaphone. Sponsor its work upward and coach people through exec reviews.",
+  connect:"The team is thinnest on Connect, so invest in climate yourself. Affiliative and Coaching styles help most here.",
+};
+const SITUATIONS = [
+  {t:"A fuzzy new problem lands", d:"Vague ask, no clear owner", lead:{cartographer:3, spark:2, oracle:1}, dom:"strategize", pdom:"connect", check:{skeptic:3, oracle:2}},
+  {t:"A wild new idea", d:"Worth exploring or a distraction?", lead:{spark:3, scout:1, storyteller:1}, dom:"strategize", pdom:"execute", check:{skeptic:3, finisher:1}},
+  {t:"Exec review or big pitch", d:"Need to win the room", lead:{storyteller:3, driver:1, cartographer:1}, dom:"influence", pdom:"strategize", check:{skeptic:3, oracle:2}},
+  {t:"Launch week", d:"Everything has to land", lead:{finisher:3, builder:2, driver:1}, dom:"execute", pdom:"influence", check:{skeptic:2, oracle:1}},
+  {t:"A project is stalling", d:"Lost momentum or ownership", lead:{driver:3, conductor:2, builder:1}, dom:"execute", pdom:"connect", check:{finisher:2, skeptic:1}},
+  {t:"Customer escalation", d:"Someone important is unhappy", lead:{whisperer:3, scout:2, glue:1}, dom:"connect", pdom:"execute", check:{oracle:2, skeptic:1}},
+  {t:"Tension inside the team", d:"People talking past each other", lead:{glue:3, conductor:2}, dom:"connect", pdom:"influence", check:{conductor:1, whisperer:1, glue:1}},
+];
+const RULES = [
+  {id:"apollo", when:x => x.n >= 3 && x.stratShare >= .5, text:"Every discussion ends with a decision, an owner and a date.", why:x => `${x.stratCount} of ${x.n} of us lead with Strategize. Belbin found teams full of strong thinkers debate well and finish poorly.`},
+  {id:"low-execute", when:x => x.low === "execute", text:"Name a closer at kickoff: one person owns “done” for every project.", why:x => `Execute is our thinnest domain (average ${x.avg.execute.toFixed(1)}).`},
+  {id:"low-strategize", when:x => x.low === "strategize", text:"Hold a monthly “zoom out” hour: no tickets, only where we're going and why.", why:x => `Strategize is our thinnest domain (average ${x.avg.strategize.toFixed(1)}).`},
+  {id:"low-influence", when:x => x.low === "influence", text:"Rehearse big pitches together. Nobody walks into an exec review alone.", why:x => `Influence is our thinnest domain (average ${x.avg.influence.toFixed(1)}).`},
+  {id:"low-connect", when:x => x.low === "connect", text:"Open the weekly sync with a two-minute check-in: how is everyone, really?", why:x => `Connect is our thinnest domain (average ${x.avg.connect.toFixed(1)}).`},
+  {id:"no-facilitator", when:x => x.n >= 3 && !x.any.glue && !x.any.conductor, text:"Rotate a facilitator each week whose only job is the process.", why:() => "Nobody claimed the Glue or the Conductor, the two classes that look after climate and coordination."},
+  {id:"spark-skeptic", when:x => x.pair("spark","skeptic"), text:"New ideas get 10 minutes of “yes, and” before anyone critiques them.", why:x => `${x.pairNames("spark","skeptic")}: Spark and Skeptic are a productive tension if the timing is right.`},
+  {id:"driver-glue", when:x => x.pair("driver","glue"), text:"Before we close a debate, we ask the quietest person what they think.", why:x => `${x.pairNames("driver","glue")}: speed meets care.`},
+  {id:"driver-finisher", when:x => x.pair("driver","finisher"), text:"Agree on the quality bar and what “done” means before work starts.", why:x => `${x.pairNames("driver","finisher")}: speed vs. polish needs a protocol.`},
+  {id:"cart-driver", when:x => x.pair("cartographer","driver"), text:"Time-box exploration: map for a set time, then commit.", why:x => `${x.pairNames("cartographer","driver")}: think vs. go needs a protocol.`},
+  {id:"whisperer-oracle", when:x => x.pair("whisperer","oracle"), text:"Big decisions cite one number and one customer quote.", why:x => `${x.pairNames("whisperer","oracle")}: anecdote and data, together.`},
+  {id:"spark-builder", when:x => x.pair("spark","builder"), text:"Every new idea leaves the meeting with a first small step and an owner.", why:x => `${x.pairNames("spark","builder")}: a natural duo; make the hand-off explicit.`},
+  {id:"monoculture", when:x => x.n >= 4 && x.topClassShare >= .4, text:"Rotate a devil's advocate so we don't all see the problem the same way.", why:x => `${x.topClassCount} of us share the same main class (${short(x.topClass)}).`},
+  {id:"stress-away", when:x => x.sgShare.away >= .4, text:SG.away.fix, why:x => `${x.sg.away} of ${x.n} of us pull away under pressure.`},
+  {id:"stress-against", when:x => x.sgShare.against >= .4, text:SG.against.fix, why:x => `${x.sg.against} of ${x.n} of us push against others under pressure.`},
+  {id:"stress-toward", when:x => x.sgShare.toward >= .4, text:SG.toward.fix, why:x => `${x.sg.toward} of ${x.n} of us hold on tight under pressure.`},
+  {id:"airtime", always:true, when:() => true, text:"In key meetings, everyone speaks once before anyone speaks twice.", why:() => "Even turn-taking predicts a team's collective intelligence better than its smartest member (Woolley et al., 2010)."},
+  {id:"name-stress", always:true, when:() => true, text:"Name your stress mode out loud. “I'm in Bulldozer mode” is a signal, not an excuse.", why:() => "Making derailers discussable builds psychological safety, the top predictor of team effectiveness in Google's Project Aristotle."},
+];
+const SAMPLE_CHARTER = {
+  ex1:{promise:"I'll ask who hasn't spoken before I push for a decision.", ask:"Tell me when I'm moving too fast.", signed:true},
+  ex2:{promise:"I'll keep the decision log public and current.", ask:"Flag escalations early, not in the meeting.", signed:true},
+  ex3:{promise:"I'll share a rough map within two days, not a perfect one in two weeks.", ask:"Give me a quiet morning before big strategy calls.", signed:true},
+  ex4:{promise:"I'll pair every new idea with a first small step.", ask:"Say “not now” instead of ignoring my ideas.", signed:true},
+  ex5:{promise:"I'll bring one customer quote along with my numbers.", ask:"Loop me in before decisions, not after.", signed:false},
+  ex6:{promise:"I'll bring the customer into every roadmap review.", ask:"Push back when I over-index on one loud customer.", signed:true},
+  ex7:{promise:"I'll keep our rituals light and drop the ones nobody needs.", ask:"Give me 48 hours' notice on priority changes.", signed:false},
+  ex8:{promise:"I'll write down the boring next step for every moonshot.", ask:"Let me finish the pitch before the critique starts.", signed:true},
+};
+let charters = {}, charterAnim = true, charterDraft = null, charterCelebrated = false, writeQ = Promise.resolve();
+const firstName = (ps, id) => SAMPLE[id] ? SAMPLE[id].example : nm(ps, id).split(" ")[0];
+const allCharters = () => sampleOn ? {...SAMPLE_CHARTER, ...charters} : charters;
+
+function teamCtx(C, ps){
+  const ids = Object.keys(C).sort((a,b) => ((C[a] && C[a].updatedAt) || 0) - ((C[b] && C[b].updatedAt) || 0));
+  const cc = Object.fromEntries(ids.map(id => [id, clean(C[id])]));
+  const n = ids.length;
+  const avg = Object.fromEntries(DKEYS.map(k => [k, ids.reduce((t,id) => t + cc[id].stats[k], 0) / n]));
+  const sortedD = [...DKEYS].sort((a,b) => avg[b] - avg[a]);
+  const high = sortedD[0], second = sortedD[1], low = sortedD[3];
+  const spread = avg[high] - avg[low];
+  const prim = {}, any = {};
+  ids.forEach(id => { const c = cc[id]; prim[c.primary] = (prim[c.primary]||0) + 1; [c.primary, c.secondary].filter(Boolean).forEach(k => (any[k] = any[k] || []).push(id)); });
+  const stratCount = ids.filter(id => A[cc[id].primary].domain === "strategize").length;
+  const topClass = Object.keys(prim).sort((a,b) => prim[b] - prim[a])[0];
+  const sg = {away:0, against:0, toward:0}; ids.forEach(id => sg[STRESS_GROUP[cc[id].primary]]++);
+  const byPrim = {}; ids.forEach(id => (byPrim[cc[id].primary] = byPrim[cc[id].primary] || []).push(id));
+  const pairIds = (a,b) => { const out = []; (byPrim[a]||[]).forEach(x => (byPrim[b]||[]).forEach(y => { if (x !== y) out.push([x,y]); })); return out; };
+  return {ids, cc, n, avg, high, second, low, spread, prim, any, stratCount, stratShare: stratCount / n,
+    topClass, topClassCount: prim[topClass] || 0, topClassShare: (prim[topClass] || 0) / n,
+    sg, sgShare: Object.fromEntries(Object.entries(sg).map(([k,v]) => [k, v / n])),
+    pair: (a,b) => pairIds(a,b).length > 0,
+    pairNames: (a,b) => { const p = pairIds(a,b)[0]; return p ? `${firstName(ps,p[0])} and ${firstName(ps,p[1])}` : ""; },
+    leads: ids.filter(id => cc[id].isLead)};
+}
+const RULE_PRIORITY = ["apollo","low-execute","low-strategize","low-influence","low-connect","no-facilitator","monoculture","stress-away","stress-against","stress-toward","driver-glue","spark-skeptic","driver-finisher","cart-driver","whisperer-oracle","spark-builder"];
+function teamRules(x){
+  const specific = RULE_PRIORITY.map(id => RULES.find(r => r.id === id)).filter(r => r && r.when(x)).slice(0, 6);
+  return [...specific, ...RULES.filter(r => r.always)];
+}
+function teamIdentity(x){
+  const bal = x.spread <= .75;
+  const t = bal ? TEAM_TYPES.balanced : TEAM_TYPES[x.high];
+  return {name:t.name, line:t.line, sub: bal ? "" : SECOND_LINE[x.second]};
+}
+// Roles per situation; `load` spreads work so one person isn't the answer to everything.
+function pickRoles(x, s, load = {}){
+  const used = new Set();
+  const sc = (id, w, dom) => { const c = x.cc[id]; return ((w[c.primary]||0) + (w[c.secondary]||0) * .6) * 10 + (dom ? c.stats[dom] : 0) - (load[id] || 0) * 9; };
+  const best = (w, dom) => x.ids.filter(id => !used.has(id)).sort((a,b) => sc(b,w,dom) - sc(a,w,dom))[0] || null;
+  const lead = best(s.lead, s.dom); if (lead) used.add(lead);
+  const partner = x.n > 1 ? best({}, s.pdom) : null; if (partner) used.add(partner);
+  const check = x.n > 2 ? best(s.check, "strategize") : null;
+  [lead, partner, check].forEach(id => { if (id) load[id] = (load[id] || 0) + 1; });
+  return [lead, partner, check];
+}
+function fnv(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function tallyRule(ruleId, ids){
+  const ch = allCharters(); let keep = 0, cut = 0;
+  ids.forEach(id => {
+    let v = ch[id] && ch[id].votes && ch[id].votes[ruleId];
+    if (SAMPLE[id]){ const r = fnv(ruleId + "|" + id) % 10; v = r < 2 ? -1 : r < 3 ? 0 : 1; }
+    if (v === 1) keep++; else if (v === -1) cut++;
+  });
+  return {keep, cut, state: keep > cut ? "kept" : cut > keep ? "cut" : "open"};
+}
+
+function compassSVG(x, ps, animate){
+  const W = 560, H = 560, cx = 280, cy = 280, R = 200;
+  const pts = x.ids.map(id => {
+    const s = x.cc[id].stats;
+    return {id, x: cx + ((s.influence - s.connect) / 20) * R * 1.9, y: cy + ((s.execute - s.strategize) / 20) * R * 1.9};
+  });
+  for (let it = 0; it < 80; it++){
+    for (let i = 0; i < pts.length; i++) for (let j = i+1; j < pts.length; j++){
+      const a = pts[i], b = pts[j]; let dx = b.x - a.x, dy = b.y - a.y; let d = Math.hypot(dx, dy);
+      if (d < 1){ dx = Math.cos(i*2.4 + j); dy = Math.sin(i*2.4 + j); d = 1; }
+      if (d < 66){ const m = (66 - d) / 2; a.x -= dx/d*m; a.y -= dy/d*m; b.x += dx/d*m; b.y += dy/d*m; }
+    }
+    pts.forEach(p => { const d = Math.hypot(p.x-cx, p.y-cy); if (d > R - 10){ p.x = cx + (p.x-cx)/d*(R-10); p.y = cy + (p.y-cy)/d*(R-10); } });
+  }
+  const ax = {strategize:[cx, cy - R], influence:[cx + R, cy], execute:[cx, cy + R], connect:[cx - R, cy]};
+  const poly = ["strategize","influence","execute","connect"].map(k => { const f = Math.min(x.avg[k] / 10, .66), [px,py] = ax[k]; return `${cx + (px-cx)*f*1.6},${cy + (py-cy)*f*1.6}`; }).join(" ");
+  const lowAng = {strategize:-90, influence:0, execute:90, connect:180}[x.low] * Math.PI / 180;
+  const wedge = (() => { const a1 = lowAng - .42, a2 = lowAng + .42, r = R + 6; return `M${cx},${cy} L${cx + Math.cos(a1)*r},${cy + Math.sin(a1)*r} A${r},${r} 0 0 1 ${cx + Math.cos(a2)*r},${cy + Math.sin(a2)*r} Z`; })();
+  const vert = x.low === "strategize" || x.low === "execute";
+  const bt = [cx + Math.cos(lowAng)*(R*.7) + (vert ? 46 : 0), cy + Math.sin(lowAng)*(R*.7) + (vert ? 4 : 22)];
+  const ccx = cx + ((x.avg.influence - x.avg.connect) / 20) * R * 1.9, ccy = cy + ((x.avg.execute - x.avg.strategize) / 20) * R * 1.9;
+  const labels = {strategize:[cx, cy - R - 30, "Thinking & direction"], influence:[cx + R + 62, cy - 2, "Persuading & selling"], execute:[cx, cy + R + 28, "Shipping & follow-through"], connect:[cx - R - 62, cy - 2, "Trust & relationships"]};
+  return `<svg class="compass${animate ? "" : " still"}" viewBox="-80 -20 ${W+160} ${H+40}" role="img" aria-label="Team compass: each person placed by their four strength stats. Thinnest domain is ${DOMAINS[x.low].label}.">
+    ${[1, .66, .33].map(f => `<circle class="ring" cx="${cx}" cy="${cy}" r="${R*f}"/>`).join("")}
+    <line class="spoke" x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}"/><line class="spoke" x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}"/>
+    <path class="blind" d="${wedge}"/>
+    <text class="blind-t" x="${bt[0]}" y="${bt[1]}">BLIND SPOT</text>
+    <polygon class="poly" points="${poly}"/>
+    ${DKEYS.map(k => { const [lx,ly,sub] = labels[k]; const off = k === "strategize" ? -14 : k === "execute" ? -16 : 0; return `<text class="axis" x="${lx}" y="${ly + off}" style="fill:${DOMAINS[k].color}">${DOMAINS[k].label.toUpperCase()}</text><text class="axis-sub" x="${lx}" y="${ly + off + 15}">${sub}</text>`; }).join("")}
+    <circle class="core-ring" cx="${ccx}" cy="${ccy}" r="16"/><circle class="core" cx="${ccx}" cy="${ccy}" r="6"/>
+    <text class="core-t" x="${ccx}" y="${ccy + 30}">TEAM</text>
+    ${pts.map((p,i) => {
+      const c = x.cc[p.id]; const ang = Math.atan2(p.y - cy, p.x - cx) + (i % 2 ? .3 : -.3);
+      const fx = Math.round(Math.cos(ang) * 340), fy = Math.round(Math.sin(ang) * 340);
+      return `<g transform="translate(${(p.x - 28).toFixed(1)} ${(p.y - 34).toFixed(1)})"><g class="walk" style="--fx:${fx}px;--fy:${fy}px;animation-delay:${(i*110)}ms">
+        ${charSVG(c.type, c.color, {size:56, seed:hash(p.id)})}
+        <text class="lbl" x="28" y="68">${esc(firstName(ps, p.id))}</text></g></g>`;
+    }).join("")}
+  </svg>`;
+}
+
+async function renderCharter(){
+  const body = $("#charterBody"), C = allCards(), n = Object.keys(C).length;
+  $("#copyCharter").disabled = n < 2;
+  if (n < 2){
+    body.innerHTML = `<div class="empty-state"><div class="lineup" aria-hidden="true">${["explorer","bear","robot","unicorn"].map((t,i) => charSVG(t, ["teal","violet","slate","pink"][i], {size:64, seed:i*5})).join("")}</div><h3>The charter needs at least two cards</h3><p>Once your team has finished the questionnaire, this round turns everyone's cards into one picture of the team and a set of house rules to vote on.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#forge">Take the questionnaire</a><button class="btn" id="cSample">Rehearse with the sample team</button></div></div>`;
+    $("#cSample").onclick = () => { toggleSample(); charterAnim = true; renderCharter(); };
+    return;
+  }
+  const tok = ++renderTok.charter;
+  const ps = await names(Object.keys(C));
+  if (tok !== renderTok.charter) return;
+  Object.keys(ps).forEach(id => { if (ps[id] && ps[id].name) lastNames[id] = ps[id].name; });
+  const x = teamCtx(C, ps), id0 = teamIdentity(x), anim = charterAnim; charterAnim = false;
+  const ch = allCharters();
+  const mine = (myId && charters[myId]) || {};
+  if (!charterDraft) charterDraft = {promise: mine.promise || "", ask: mine.ask || ""};
+  const focus = document.activeElement && document.activeElement.id, selS = document.activeElement && document.activeElement.selectionStart;
+
+  // what we bring
+  const bring = x.ids.map(id => { const c = x.cc[id], a = A[c.primary]; return `<div class="bring-row">${charSVG(c.type, c.color, {size:38, seed:hash(id)})}<div><b>${esc(firstName(ps,id))} · ${esc(c.title || a.name)}</b>${esc(c.superpower || a.power)}</div></div>`; }).join("");
+  // pressure
+  const sgMax = Math.max(...Object.values(x.sg), 1);
+  const domSG = Object.keys(x.sg).sort((a,b) => x.sg[b] - x.sg[a]);
+  const mixed = x.sg[domSG[0]] === x.sg[domSG[1]];
+  const fc = mixed
+    ? {head:"Under pressure, this team splits.", body:`Some of us ${SG[domSG[0]].label.toLowerCase()} and some ${SG[domSG[1]].label.toLowerCase()}. Watch for the loud and the quiet talking past each other.`}
+    : SG[domSG[0]];
+  // playbook
+  const slot = (id, role) => id ? `<div class="slot">${charSVG(x.cc[id].type, x.cc[id].color, {size:34, seed:hash(id)})}<div><small>${role}</small>${esc(firstName(ps,id))}</div></div>` : `<div class="slot muted"><div><small>${role}</small>Need more players</div></div>`;
+  const load = {};
+  const plays = SITUATIONS.map(s => { const [l,p,c] = pickRoles(x, s, load); return `<div class="play"><div class="sit"><b>${esc(s.t)}</b><span>${esc(s.d)}</span></div>${slot(l,"LEADS")}${slot(p,"PARTNERS")}${slot(c,"CHECKS")}</div>`; }).join("");
+  // rules
+  const rules = teamRules(x);
+  const canVote = !!(db && myId && cards[myId]);
+  const myVotes = (charters[myId] && charters[myId].votes) || {};
+  const ruleHTML = rules.map(r => {
+    const t = tallyRule(r.id, x.ids), mv = myVotes[r.id];
+    return `<div class="rule ${t.state === "open" ? "" : t.state}"><div class="txt">${esc(r.text)}</div>
+      <div class="row" style="justify-content:flex-end"><span class="tallies">${t.keep} keep · ${t.cut} cut</span>
+        <span class="seg" role="group" aria-label="Your vote"><button data-rv="${r.id}" data-v="1" aria-pressed="${mv === 1}" ${canVote ? "" : "disabled"}>Keep</button><button data-rv="${r.id}" data-v="-1" aria-pressed="${mv === -1}" ${canVote ? "" : "disabled"}>Cut</button></span></div>
+      <div class="why"><span class="state">${t.state === "kept" ? "KEPT · " : t.state === "cut" ? "CUT · " : ""}</span>${esc(r.why(x))}</div></div>`;
+  }).join("");
+  // leaders
+  const leadHTML = x.leads.map(lid => {
+    const c = x.cc[lid];
+    const tally = {}; if (!SAMPLE[lid]) Object.values(votes).forEach(v => { const p = v && v.picks && v.picks[lid]; if (STYLE[p]) tally[p] = (tally[p]||0) + 1; });
+    const top = Object.keys(tally).sort((a,b) => tally[b] - tally[a])[0];
+    const gap = top && c.leadStyle && top !== c.leadStyle;
+    const warn = top && (top === "pacesetting" || top === "commanding");
+    return `<div class="panel csec"><div class="sec-n">FOR THE LEAD · ${esc(firstName(ps,lid).toUpperCase())}</div><h3>What this team needs from its lead</h3>
+      <p style="font-size:14px">${LEAD_ADVICE[x.low]}</p>
+      <p class="muted" style="font-size:13px">Self-rated style: <b>${c.leadStyle ? STYLE[c.leadStyle].name : "not set"}</b>. ${top ? `The team sees <b>${STYLE[top].name}</b> most (${tally[top]} vote${tally[top]===1?"":"s"}).` : "No team votes yet; they can vote in Team deck."}${gap ? " That gap is worth a conversation." : ""}${warn ? " Goleman found this style hurts team climate when it's the default." : ""}</p></div>`;
+  }).join("");
+  // signatures
+  const signed = x.ids.filter(id => ch[id] && ch[id].signed);
+  const all = signed.length === x.n;
+  const signers = x.ids.map(id => { const c = x.cc[id], ok = ch[id] && ch[id].signed; return `<div class="signer${ok ? "" : " pending"}">${charSVG(c.type, c.color, {size:56, seed:hash(id)})}${ok ? `<span class="ok" aria-label="signed">✓</span>` : ""}<span>${esc(firstName(ps,id))}</span></div>`; }).join("");
+  const promises = x.ids.filter(id => ch[id] && ch[id].signed && (ch[id].promise || ch[id].ask)).map(id => { const c = x.cc[id], p = ch[id]; return `<div class="promise"><div class="who">${charSVG(c.type, c.color, {size:32, seed:hash(id)})}${esc(nm(ps,id))}</div>${p.promise ? `<div><div class="eyebrow">I'll</div>${esc(p.promise)}</div>` : ""}${p.ask ? `<div><div class="eyebrow">I need</div>${esc(p.ask)}</div>` : ""}</div>`; }).join("");
+  const signForm = !db || !myId ? `<p class="muted" style="font-size:13px">Sign in to claude.ai to vote and sign.</p>`
+    : !cards[myId] ? `<p class="muted" style="font-size:13px">Save your card first (Questionnaire tab) to vote and sign.</p>`
+    : `<div class="sign-form">
+        <label class="f">One thing I'll do for this team<input type="text" id="cPromise" maxlength="140" placeholder="I'll share rough drafts early" value="${esc(charterDraft.promise)}"></label>
+        <label class="f">One thing I need from this team<input type="text" id="cAsk" maxlength="140" placeholder="Tell me when I'm moving too fast" value="${esc(charterDraft.ask)}"></label>
+        <button class="btn primary" id="cSign">${mine.signed ? "Update my signature" : "Sign the charter"}</button>
+      </div><span class="msg" id="cMsg" role="status"></span>`;
+
+  body.innerHTML = `
+    ${sampleOn ? `<div class="banner"><span>Rehearsing with ${Object.keys(SAMPLE).length} example players. Their votes and signatures are simulated and nothing is saved.</span><button class="btn small" id="cSampleOff">Hide examples</button></div>` : ""}
+    ${all ? `<div class="complete">${charSVG("wizard","amber",{size:48,seed:4})}<div><b>Charter complete.</b><div class="muted">All ${x.n} players signed. Copy it into your team space and revisit it in six months.</div></div></div>` : ""}
+    <div class="charter-hero">
+      <div class="compass-wrap">${compassSVG(x, ps, anim)}</div>
+      <div class="team-id reveal-seq${anim ? "" : " still"}">
+        <div class="eyebrow">Meet your team · ${x.n} players</div>
+        <div class="tname">${esc(id0.name)}</div>
+        <p class="tline">${esc(id0.line)}${id0.sub ? ` Built ${esc(id0.sub)}.` : ""}</p>
+        <div class="kpis">
+          <div class="kpi"><div class="eyebrow">Strongest domain</div><div class="v" style="color:${DOMAINS[x.high].color}">${DOMAINS[x.high].label}</div><span class="muted" style="font-size:12px">avg ${x.avg[x.high].toFixed(1)} / 10</span></div>
+          <div class="kpi"><div class="eyebrow">Blind spot</div><div class="v" style="color:var(--danger)">${DOMAINS[x.low].label}</div><span class="muted" style="font-size:12px">avg ${x.avg[x.low].toFixed(1)} / 10</span></div>
+          <div class="kpi"><div class="eyebrow">Under pressure we</div><div class="v">${mixed ? "Split" : SG[domSG[0]].label}</div><span class="muted" style="font-size:12px">${x.sg[domSG[0]]} of ${x.n} players</span></div>
+          <div class="kpi"><div class="eyebrow">Charter signed</div><div class="v">${signed.length} / ${x.n}</div><span class="muted" style="font-size:12px">${rules.filter(r => tallyRule(r.id, x.ids).state === "kept").length} of ${rules.length} rules kept</span></div>
+        </div>
+        <p class="muted" style="font-size:13px">On the compass, each character sits closer to the domains where they spent the most points. The shaded shape is the team's average. The red wedge is where nobody is pulling.</p>
+      </div>
+    </div>
+
+    <div class="charter-grid">
+      <div class="panel csec"><div class="sec-n">01 · WHAT WE BRING</div><h3>Our combined superpowers</h3><div class="bring">${bring}</div></div>
+      <div class="panel csec"><div class="sec-n">02 · UNDER PRESSURE</div><h3>How this team reacts when things go sideways</h3>
+        <div class="pressure">${Object.keys(SG).map(k => `<div class="pg"><span>${SG[k].label}</span><div class="bar"><i style="width:${x.sg[k]/sgMax*100}%;background:${SG[k].color}"></i></div><output>${x.sg[k]}</output></div>`).join("")}</div>
+        <div class="forecast"><b>${esc(fc.head)}</b>${esc(fc.body)}</div>
+        <p class="muted" style="font-size:12px">Based on each main class's stress mode, grouped the way Hogan groups derailers: moving away from, against or toward other people.</p>
+      </div>
+    </div>
+
+    <div class="panel csec" style="margin-bottom:16px"><div class="sec-n">03 · WHO TO CALL</div><h3>Our playbook</h3>
+      <p class="muted" style="font-size:13px">Picked from classes and stats. The partner brings a different strength; the checker pressure-tests. Swap people freely: this is a starting point.</p>
+      <div class="play-head"><span>Situation</span><span>Leads</span><span>Partners</span><span>Checks</span></div>
+      <div class="playbook">${plays}</div>
+    </div>
+
+    <div class="panel csec" style="margin-bottom:16px"><div class="sec-n">04 · HOUSE RULES</div><h3>Rules written from this team's makeup</h3>
+      <p class="muted" style="font-size:13px">Each rule comes from something specific about this team. Vote to keep or cut each one; a rule is kept when keeps outnumber cuts.${canVote ? "" : " Save your card to vote."}</p>
+      <div class="rules">${ruleHTML}</div>
+    </div>
+
+    ${leadHTML ? `<div class="charter-grid">${leadHTML}</div>` : ""}
+
+    <div class="panel csec"><div class="sec-n">05 · SIGN IT</div><h3>Promises and signatures</h3>
+      <div class="signers">${signers}</div>
+      ${signForm}
+      ${promises ? `<div class="promises">${promises}</div>` : `<p class="muted" style="font-size:13px">Promises appear here as people sign.</p>`}
+    </div>`;
+
+  if ($("#cSampleOff")) $("#cSampleOff").onclick = () => { toggleSample(); charterAnim = true; renderCharter(); };
+  body.querySelectorAll("[data-rv]").forEach(b => b.onclick = () => voteRule(b.dataset.rv, +b.dataset.v));
+  if ($("#cPromise")){
+    $("#cPromise").oninput = e => charterDraft.promise = e.target.value;
+    $("#cAsk").oninput = e => charterDraft.ask = e.target.value;
+    $("#cSign").onclick = signCharter;
+    if (focus === "cPromise" || focus === "cAsk"){ const el = $("#"+focus); el.focus(); try { el.setSelectionRange(selS, selS); } catch {} }
+  }
+  if (anim) setTimeout(() => burstAt($(".tname"), 90), reduced() ? 0 : 2300);
+  if (all && !charterCelebrated){ charterCelebrated = true; setTimeout(() => burstAt($(".complete"), 140), anim ? 2600 : 100); }
+}
+function writeMyCharter(patch){
+  const cur = (charters[myId] && JSON.parse(JSON.stringify(charters[myId]))) || {};
+  const next = Object.assign({promise:"", ask:"", votes:{}, signed:false}, cur, patch, {updatedAt: Date.now()});
+  writeQ = writeQ.then(() => db.doc("charter/" + myId).set(next)).catch(e => { const m = $("#cMsg"); if (m){ m.textContent = e && e.code === "invalid_argument" ? "You have view-only access, so your vote wasn't saved." : "Couldn't save just now. Try again."; m.className = "msg err"; } });
+  return writeQ;
+}
+function voteRule(ruleId, v){
+  if (!db || !myId || !cards[myId]) return;
+  const votesNow = {...((charters[myId] && charters[myId].votes) || {})};
+  if (votesNow[ruleId] === v) delete votesNow[ruleId]; else votesNow[ruleId] = v;
+  charters[myId] = Object.assign({}, charters[myId], {votes: votesNow});
+  renderCharter(); writeMyCharter({votes: votesNow});
+}
+async function signCharter(){
+  const promise = ($("#cPromise").value || "").slice(0,140).trim(), ask = ($("#cAsk").value || "").slice(0,140).trim();
+  const btn = $("#cSign"); btn.disabled = true;
+  await writeMyCharter({promise, ask, signed:true});
+  burstAt(btn, 60);
+}
+function charterText(){
+  const C = allCards(); if (Object.keys(C).length < 2) return "";
+  const ps = {}; const x = teamCtx(C, ps), t = teamIdentity(x), ch = allCharters();
+  const nmx = id => SAMPLE[id] ? SAMPLE[id].example : (lastNames[id] || (id === myId ? "Me" : "Player"));
+  const rules = teamRules(x).filter(r => tallyRule(r.id, x.ids).state === "kept");
+  const domSG = Object.keys(x.sg).sort((a,b) => x.sg[b] - x.sg[a]);
+  const L = [];
+  L.push(`${t.name}${t.sub ? " (built " + t.sub + ")" : ""}`, `Team charter · ${new Date().toLocaleDateString()}`, "");
+  L.push("WHO WE ARE");
+  x.ids.forEach(id => { const c = x.cc[id], a = A[c.primary]; L.push(`- ${nmx(id)}: ${c.title || a.name} (${a.name}${c.secondary ? " / " + A[c.secondary].name : ""}). Superpower: ${c.superpower || a.power}`); });
+  L.push("", `Strongest domain: ${DOMAINS[x.high].label} (avg ${x.avg[x.high].toFixed(1)}). Blind spot: ${DOMAINS[x.low].label} (avg ${x.avg[x.low].toFixed(1)}).`);
+  const we = {away:"we go quiet.", against:"we get loud.", toward:"we over-function: more process, more polish, more yes."};
+  L.push(`Under pressure: ${x.sg[domSG[0]] === x.sg[domSG[1]] ? `we split. Some of us ${SG[domSG[0]].label.toLowerCase()}, some ${SG[domSG[1]].label.toLowerCase()}.` : we[domSG[0]]} ${x.sg[domSG[0]] === x.sg[domSG[1]] ? "" : SG[domSG[0]].fix}`.trim(), "");
+  L.push("HOUSE RULES WE KEPT");
+  if (rules.length) rules.forEach((r,i) => L.push(`${i+1}. ${r.text}`)); else L.push("(No rules kept yet.)");
+  L.push("", "WHO TO CALL");
+  const load = {};
+  SITUATIONS.forEach(s => { const [l,p,c] = pickRoles(x, s, load); L.push(`- ${s.t}: ${[l && "leads " + nmx(l), p && "partners " + nmx(p), c && "checks " + nmx(c)].filter(Boolean).join(", ")}`); });
+  const pr = x.ids.filter(id => ch[id] && ch[id].signed);
+  L.push("", `PROMISES (${pr.length} of ${x.n} signed)`);
+  pr.forEach(id => { const p = ch[id]; L.push(`- ${nmx(id)}: I'll ${String(p.promise || "...").replace(/^I'll\s*/i, "")} | I need: ${p.ask || "..."}`); });
+  return L.join("\n");
+}
+let lastNames = {};
+$("#assembleBtn").onclick = () => { charterAnim = true; charterCelebrated = false; renderCharter(); window.scrollTo({top: $("#v-charter").offsetTop - 10, behavior: reduced() ? "auto" : "smooth"}); };
+$("#copyCharter").onclick = async () => {
+  const txt = charterText(), m = $("#copyMsg");
+  if (!txt){ m.textContent = "The charter needs at least two cards."; return; }
+  try { await navigator.clipboard.writeText(txt); m.textContent = "Copied. Paste it into your team space."; m.className = "msg ok"; }
+  catch { m.innerHTML = ""; const ta = document.createElement("textarea"); ta.value = txt; ta.rows = 10; ta.readOnly = true; ta.style.marginTop = "8px"; m.textContent = "Your browser blocked copying. Select the text below and copy it."; m.className = "msg"; m.appendChild(ta); ta.select(); }
+};
+
+/* ---------- GUIDE ---------- */
+function buildGuide(){
+  $("#guideTable").innerHTML = `<thead><tr><th>Character</th><th>Class</th><th>Domain</th><th>Superpower</th><th>Kryptonite</th><th>Stress mode</th><th>Research root</th></tr></thead><tbody>${ARCH.map((a,i) => `<tr style="--d:${DOMAINS[a.domain].color}"><td class="av">${charSVG(defType(a.id), defColor(a.id), {size:44, seed:i*3})}</td><td class="nm">${esc(a.name)}</td><td>${DOMAINS[a.domain].label}</td><td>${esc(a.power)}</td><td>${esc(a.kryp)}</td><td><b>${esc(a.stress)}</b>: ${esc(a.stressDesc)}</td><td class="muted">${esc(a.root)}</td></tr>`).join("")}
+  <tr><td colspan="7" class="muted">Pairings: ${PAIRS.map(p => `${PAIR_LABEL[p.kind]}: ${short(p.a)} ↔ ${short(p.b)}`).join(" · ")}</td></tr></tbody>`;
+  $("#research").innerHTML = RESEARCH.map(r => `<div class="panel"><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p><span class="src">${esc(r.s)}</span></div>`).join("");
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ["forge","deck","guess","battle","charter","guide"];
+function route(){
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "forge";
+  VIEWS.forEach(x => { const s = $("#v-"+x); const was = s.hidden; s.hidden = x !== v; if (x === v && was){ s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.getAttribute("href") === "#"+v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if (v === "deck"){ dealDeck = true; renderDeck(); }
+  if (v === "guess"){ guess.deal = true; renderGuess(); }
+  if (v === "battle") renderParty();
+  if (v === "charter"){ charterAnim = true; renderCharter(); }
+}
+window.addEventListener("hashchange", route);
+$("#sampleBtn").onclick = toggleSample;
+$("#shuffleBtn").onclick = shuffle;
+
+function setStatus(text, ok){ $("#statusText").textContent = text; $("#dot").className = "dot" + (ok ? " live" : ""); }
+function rerenderLive(){
+  $("#deckCount").textContent = Object.keys(cards).length;
+  const v = location.hash.slice(1);
+  if (v === "deck") renderDeck(); else if (v === "guess") renderGuess(); else if (v === "battle") renderParty(); else if (v === "charter") renderCharter();
+}
+
+/* ---------- boot ---------- */
+buildForge(); buildBattle(); buildGuide();
+step = answeredCount() >= QS.length ? "result" : "intro";
+renderQuiz(); route();
+window.__archetypeDraft = {QS, ARCH, TYPES, PAL, MAXPTS, scoreAnswers, ranked, allocate, clean, charSVG, cardHTML, teamCtx, teamIdentity, teamRules, pickRoles, RULES, SITUATIONS, charterText};
+
+(async () => {
+  const C = window.claude;
+  if (!C || !C.use){ setStatus("Team deck offline · drafts save in this browser", false); return; }
+  [db, user] = await Promise.all([C.use("db"), C.use("user")]);
+  if (user){ try { myId = await user.id(); amOwner = await user.isOwner(); } catch {} }
+  if (!db){ setStatus("Team deck unavailable here · sign in to claude.ai to join", false); return; }
+  if (!myId) setStatus("Viewing the deck · sign in to add your card", true);
+  renderResetCtl();
+  const timer = setTimeout(() => setStatus("Still reaching the team deck…", false), 10000);
+  db.collection("cards").onSnapshot(snap => {
+    cards = {}; snap.docs.forEach(d => { if (d.exists) cards[d.id] = clean(d.data()); });
+    if (!snap.metadata.fromCache){ clearTimeout(timer); if (myId) setStatus(`Live · ${snap.size} card${snap.size===1?"":"s"} in the deck`, true); }
+    if (myId && cards[myId]){
+      if (!dirty && !store.get("ad-loaded-" + myId)){
+        const keep = {answers: draft.answers, scores: draft.scores};
+        draft = Object.assign(blank(), cards[myId], keep, {typePicked:true, colorPicked:true});
+        store.set("ad-loaded-" + myId, 1); save_local();
+        if (step !== "q"){ step = "result"; renderQuiz(); }
+      }
+    }
+    rerenderLive();
+  }, () => { clearTimeout(timer); setStatus("Lost connection to the team deck · reload to retry", false); });
+  db.collection("votes").onSnapshot(snap => {
+    votes = {}; snap.docs.forEach(d => { if (d.exists) votes[d.id] = d.data(); });
+    if (location.hash === "#deck") renderDeck(); else if (location.hash === "#charter") renderCharter();
+  }, () => {});
+  db.collection("charter").onSnapshot(snap => {
+    charters = {}; snap.docs.forEach(d => { if (d.exists) { const v = d.data() || {}; charters[d.id] = {promise:str(v.promise,140), ask:str(v.ask,140), signed:!!v.signed, votes: v.votes && typeof v.votes === "object" ? Object.fromEntries(Object.entries(v.votes).filter(([k,val]) => val === 1 || val === -1)) : {}}; } });
+    if (location.hash === "#charter") renderCharter();
+  }, () => {});
+})();
+})();
+</script>
