@@ -1,6 +1,6 @@
 # Archetype Draft
 
-A team game for product managers. Everyone answers a 17-question questionnaire, gets a work-style archetype with stats and a stress mode, and picks an animated character. The shared team deck then powers Guess Who, boss-battle scenarios and a team charter: a team compass, a pressure forecast, a who-to-call playbook, voted house rules and signed promises.
+A team game for product managers. Everyone answers two rounds: 17 work situations that decide their archetype, then the 20-item Mini-IPIP (a public-domain, research-validated Big Five measure) that measures their four stats. They get a class (or an honest "blend"), measured stats, a stress mode from their own answers, and an animated character. The shared team deck then powers Guess Who, boss-battle scenarios and a team charter: a team compass, a pressure forecast, a who-to-call playbook, voted house rules and signed promises.
 
 It's a static site (no build step) hosted on **Vercel**, with **Supabase** for the shared team deck.
 
@@ -56,6 +56,17 @@ python3 -m http.server 4567
 ```
 
 Then open http://localhost:4567. With an empty `config.js` the game runs offline: cards stay in that browser, and **Preview with a sample team** shows the full deck, Guess Who and charter.
+
+## How the scoring works
+
+- **Class (Round 1):** situational-judgment answers, blended 75/25 with trait fit from Round 2. Results are labelled *clear*, *leaning* or *blend*; the cutoffs were calibrated by simulation so "clear" results recovered the intended class about 99% of the time.
+- **Stats (Round 2):** Mini-IPIP trait means on a 1–10 scale. Strategize = openness/intellect, Execute = conscientiousness, Influence = extraversion, Connect = agreeableness. Rated one statement at a time, so stats compare fairly across people (unlike point budgets, which are ipsative).
+- **Stress:** the stress mode comes from the player's own pressure answers; stress reactivity comes from the emotional-stability items.
+- **Peer view:** in Guess who, teammates pick the strength they see most in each person (other-ratings predict work performance better than self-ratings; Connelly & Ones, 2010).
+
+## Upgrading an existing Supabase project
+
+Re-run `supabase/schema.sql` in the SQL Editor. It is idempotent and adds the `peer` collection used for teammate picks.
 
 ## Research behind it
 

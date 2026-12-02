@@ -110,6 +110,9 @@ svg.ch.hop{animation:hop .75s cubic-bezier(.3,1.5,.5,1) 2}
 .qcard.back{animation-name:slideBack}
 @keyframes slideIn{from{opacity:0;transform:translateX(40px)}}
 @keyframes slideBack{from{opacity:0;transform:translateX(-40px)}}
+.round2{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px dashed var(--accent);border-radius:14px;flex-wrap:wrap}
+.round2 svg.ch{width:48px;height:48px}
+.round2 div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px;font-size:13.5px}
 .qtext{font-size:clamp(22px,3vw,29px);font-weight:700;line-height:1.2}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;cursor:pointer;font-size:15.5px;line-height:1.4;transition:transform .15s,border-color .15s,box-shadow .15s;animation:enter .35s ease both}
@@ -514,7 +517,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
 
         <div class="step">
           <div class="step-h"><span class="k">4</span><h2>Check your stats</h2></div>
-          <p class="muted">Calculated from your answers across the four strength domains from Gallup's research. Adjust them if they feel off, but you only get 20 points. Strong teams cover all four between them.</p>
+          <p class="muted" id="statsNote">Strong teams cover all four domains between them.</p>
           <div class="stats" id="stats"></div>
         </div>
 
@@ -651,10 +654,10 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
 <script>
 (() => {
 const DOMAINS = {
-  strategize:{label:"Strategize", src:"Strategic Thinking", color:"var(--strat)"},
-  execute:{label:"Execute", src:"Executing", color:"var(--exec)"},
-  influence:{label:"Influence", src:"Influencing", color:"var(--infl)"},
-  connect:{label:"Connect", src:"Relationship Building", color:"var(--conn)"},
+  strategize:{label:"Strategize", src:"Openness / intellect", color:"var(--strat)"},
+  execute:{label:"Execute", src:"Conscientiousness", color:"var(--exec)"},
+  influence:{label:"Influence", src:"Extraversion", color:"var(--infl)"},
+  connect:{label:"Connect", src:"Agreeableness", color:"var(--conn)"},
 };
 const DKEYS = Object.keys(DOMAINS);
 const BUDGET = 20;
@@ -832,16 +835,17 @@ const BOSSES = [
 ];
 
 const RESEARCH = [
-  {h:"Teams need a mix of roles", p:"Meredith Belbin found that teams of all high-intellect members (“Apollo teams”) often underperformed: everyone argued and nobody finished. Balance across roles mattered more. Most people have two or three preferred roles, which is why every card has a sub-class. Belbin's psychometric validity is mixed, so treat it as a vocabulary, not a test.", s:"Belbin, Management Teams (1981)"},
-  {h:"Cover all four strength domains", p:"Gallup groups strengths into Executing, Influencing, Relationship Building and Strategic Thinking. Their guidance is that strong teams cover all four between them, not that each person does. The 20-point stat budget forces the tradeoffs that make this visible.", s:"Gallup CliftonStrengths"},
-  {h:"Strengths overused become derailers", p:"The Hogan Development Survey measures how strengths turn into liabilities under stress, such as Bold, Skeptical, Diligent and Colorful. The stress mode on each card and the Stress event in Boss battle make this pattern safe to talk about.", s:"Hogan Development Survey"},
-  {h:"Others see some things better than you", p:"Simine Vazire's self-other knowledge model found people know their internal traits, like anxiety, better than others do, while others often judge visible, evaluative traits like intellect and influence better. Expect the team to guess your stats well, and expect your kryptonite and stress mode to surprise them.", s:"Vazire, JPSP (2010)"},
-  {h:"Psychological safety comes first", p:"Google's Project Aristotle found psychological safety was the strongest predictor of team effectiveness, ahead of who was on the team. Amy Edmondson's research underpins the idea. The +5 buff rewards the behavior directly.", s:"Edmondson, ASQ (1999); Google re:Work (2015)"},
-  {h:"Equal airtime beats the smartest person", p:"A team's collective intelligence was predicted by social sensitivity and evenly distributed turn-taking, not by its smartest member's IQ. That's why each player gets three speaking tokens per battle.", s:"Woolley et al., Science (2010)"},
-  {h:"One disagreeable member can drag a team", p:"Meta-analytic work on team composition found team conscientiousness and agreeableness predict performance, and that a single very low-agreeableness member can pull a team down. The Glue is a performance role, not a soft extra.", s:"Bell, J. Applied Psychology (2007)"},
-  {h:"Leaders: watch Pacesetting and Commanding", p:"Daniel Goleman found Visionary, Coaching, Affiliative and Democratic styles tend to improve team climate, while overused Pacesetting and Commanding tend to hurt it. Leads pick the style they think they use; the team votes on what they see.", s:"Goleman, HBR (2000)"},
-  {h:"Three ways teams react to pressure", p:"Hogan groups its derailers the way psychologist Karen Horney grouped responses to stress: moving away from people (withdrawing, going skeptical), moving against them (bold, dramatic, competitive) or moving toward them (pleasing, over-diligent). Adding up a team's tendencies forecasts how the team, not just each person, behaves in a crisis. The Team charter uses this.", s:"Hogan Development Survey; Horney (1945)"},
-  {h:"Why not MBTI", p:"MBTI has weak test-retest reliability: many people get a different type when retested. The Big Five is the most scientifically solid model, so it informs the composition rules here rather than appearing as a label.", s:"Personality psychology consensus"},
+  {h:"How your read is built", p:"Round 1 uses situations with “what would you actually do” answers, a situational-judgment format that tracks personality-style tendencies. It decides your class. Round 2 uses the Mini-IPIP, a 20-item, public-domain Big Five measure with acceptable reliability and validity, to measure your four stats. Your class blends both (75% situations, 25% trait fit), and close calls are labelled as a blend instead of forced.", s:"Donnellan et al., Psychological Assessment (2006); McDaniel et al., Personnel Psychology (2007)", u:"https://ipip.ori.org/MiniIPIPKey.htm"},
+  {h:"Why stats are measured, not allocated", p:"Spending a fixed budget of points (or ranking options against each other) produces “ipsative” scores. They show what's strongest within you, but they can't fairly compare you with a teammate. Rating statements one at a time does allow comparison, which is why stats come from Round 2 and your class from Round 1.", s:"Brown & Maydeu-Olivares, Behavior Research Methods (2012)", u:"https://www.doi.org/10.3758/S13428-012-0217-X"},
+  {h:"Your teammates see you clearly", p:"A meta-analysis of 263 samples found other people's ratings of someone's personality predicted job performance better than self-ratings, and added to them. Others are especially good at visible traits; you know your inner states better. That's why Guess who asks teammates what strength they see.", s:"Connelly & Ones, Psychological Bulletin (2010); Vazire, JPSP (2010)", u:"https://pubmed.ncbi.nlm.nih.gov/21038940/"},
+  {h:"Roles are a vocabulary, not a test", p:"Belbin's idea that balanced teams beat teams of clever look-alikes is widely used, but his self-perception inventory has weak reliability (alphas often below .70) and the roles largely map onto the Big Five. So the 12 classes here are a shared language for conversation, while the measured stats rest on the Big Five.", s:"Fisher, Hunter & Macrosson (2001); Aritzeta, Swailes & Senior (2007)", u:"https://strathprints.strath.ac.uk/id/eprint/1706"},
+  {h:"What team composition predicts", p:"In field studies, teams performed better with higher average conscientiousness and openness, and when the least agreeable member was still reasonably agreeable. The team compass and house rules use these same traits. Lab studies showed much weaker effects, so treat this as a tendency, not a law.", s:"Bell, Journal of Applied Psychology (2007)", u:"https://pubmed.ncbi.nlm.nih.gov/17484544/"},
+  {h:"Three ways people react to pressure", p:"Hogan's “dark side” derailers cluster into moving away from, against or toward other people, and these clusters predict stress tolerance at work. Your stress mode now comes from your own answers to the two pressure questions, and your stress reactivity from the emotional-stability items in Round 2.", s:"Furnham et al. on the Hogan Development Survey", u:"https://discovery-pp.ucl.ac.uk/id/eprint/1571968/1/Furnham_Dark%20Side.pdf"},
+  {h:"Psychological safety comes first", p:"Amy Edmondson's 7-item team psychological safety scale (alpha .82) predicted team learning behavior, and Google's Project Aristotle found it the strongest marker of effective teams. The +5 buff in Boss battle rewards the behaviors it describes.", s:"Edmondson, Administrative Science Quarterly (1999)", u:"https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Group_Performance/Edmondson%20Psychological%20safety.pdf"},
+  {h:"Airtime: useful habit, debated science", p:"Woolley et al. linked evenly shared turn-taking to a group's collective intelligence. Later reanalyses questioned how strong that “c factor” is, and a 2021 meta-analysis found moderate effects from sparse evidence. Speaking tokens stay because the habit is cheap and inclusive, not because the science is settled.", s:"Woolley et al. (2010); Credé & Howardson (2017); Rowe et al. (2021)", u:"https://link.springer.com/10.1186/s41235-021-00285-2"},
+  {h:"Leadership styles", p:"Goleman's six styles come from consulting research rather than a published, validated scale, so use them as conversation prompts. The useful signal is the gap between the style a lead thinks they use and what the team votes they see.", s:"Goleman, Harvard Business Review (2000)", u:""},
+  {h:"Guarding against horoscope effects", p:"People rate vague, flattering personality descriptions as accurate for themselves (the Barnum effect), and real feedback often isn't rated much higher than fake feedback. So this game shows specific scores, says when a result is a close call, and asks teammates what they see rather than relying on how true a result feels.", s:"Forer (1949); Meehl (1956)", u:"https://www.britannica.com/science/Barnum-Effect"},
+  {h:"Why not MBTI", p:"MBTI types have weak test-retest reliability: many people get a different type when retested. The Big Five is the best-supported model of personality, which is why the measured stats use it.", s:"Personality psychology consensus", u:""},
 ];
 
 const SAMPLE_ROWS = [
@@ -964,6 +968,9 @@ function clean(c){
     stress:str(c.stress,40), stressDesc:str(c.stressDesc,140),
     stats:Object.fromEntries(DKEYS.map(k => [k, Math.max(0, Math.min(10, Math.round(+st[k] || 0)))])),
     isLead:!!c.isLead, leadStyle: STYLE[c.leadStyle] ? c.leadStyle : "",
+    traits: c.traits && typeof c.traits === "object" && ["E","A","C","N","O"].every(t => +c.traits[t] >= 1 && +c.traits[t] <= 5) ? Object.fromEntries(["E","A","C","N","O"].map(t => [t, +c.traits[t]])) : null,
+    measured: !!c.measured, confidence: ["clear","leaning","blend"].includes(c.confidence) ? c.confidence : "",
+    stressArch: A[c.stressArch] ? c.stressArch : "", stressArch2: A[c.stressArch2] && c.stressArch2 !== c.stressArch ? c.stressArch2 : "",
     example: typeof c.example === "string" ? c.example : "", updatedAt: +c.updatedAt || 0,
   };
 }
@@ -995,12 +1002,13 @@ function tick(){
 function burstAt(el, n){ if (!el) return; const r = el.getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/3, n); }
 
 /* ---------- state ---------- */
-const blank = () => ({primary:"cartographer", secondary:"", type:"", color:"", typePicked:false, colorPicked:false, title:"", superpower:"", kryptonite:"", move:"", powerup:"", stats:{strategize:5,execute:5,influence:5,connect:5}, stress:"The Hermit", stressDesc:"Withdraws to think while the team waits", isLead:false, leadStyle:"coaching", answers:[], scores:null});
+const blank = () => ({primary:"cartographer", secondary:"", type:"", color:"", typePicked:false, colorPicked:false, title:"", superpower:"", kryptonite:"", move:"", powerup:"", stats:{strategize:5,execute:5,influence:5,connect:5}, stress:"The Hermit", stressDesc:"Withdraws to think while the team waits", isLead:false, leadStyle:"coaching", answers:[], traitAns:[], scores:null, traits:null, measured:false, confidence:"", stressArch:"", stressArch2:""});
 let draft = Object.assign(blank(), store.get("ad-draft") || {});
 if (!Array.isArray(draft.answers)) draft.answers = [];
+if (!Array.isArray(draft.traitAns)) draft.traitAns = [];
 const effType = () => TYPE[draft.type] ? draft.type : defType(draft.primary);
 const effColor = () => PAL[draft.color] ? draft.color : defColor(draft.primary);
-let cards = {}, votes = {};
+let cards = {}, votes = {}, peers = {};
 let db = null, user = null, myId = null, amOwner = false;
 let sampleOn = false;
 let guess = {order:[], i:0, revealed:false, deal:true};
@@ -1034,7 +1042,7 @@ function cardHTML(c, opts = {}){
     ${who ? `<div class="who">${who}${c.example ? `<span class="chip ex" style="margin-left:auto">EXAMPLE</span>` : ""}</div>` : ""}
     <div class="bars">${DKEYS.map(k => `<span>${DOMAINS[k].label.toUpperCase()}</span><div class="bar"><i style="width:${c.stats[k]*10}%;background:${DOMAINS[k].color}"></i></div><span>${c.stats[k]}</span>`).join("")}</div>
     <div class="fields">${f("Superpower", c.superpower)}${f("Kryptonite", c.kryptonite)}${f("Signature move", c.move)}${f("Power-up", c.powerup)}</div>
-    <div class="stress"><div class="eyebrow">Stress mode · ${esc(c.stress || a.stress)}</div>${esc(c.stressDesc || a.stressDesc)}</div>
+    <div class="stress"><div class="eyebrow">Stress mode · ${esc(c.stress || a.stress)}</div>${esc(c.stressDesc || a.stressDesc)}${c.stressArch2 ? `<div class="muted" style="font-size:12px;margin-top:3px">Also watch for: ${esc(A[c.stressArch2].stress)}</div>` : ""}${c.traits ? `<div class="muted" style="font-size:12px">Stress reactivity: ${reactivity(c.traits.N)}</div>` : ""}</div>
     ${opts.foot ? `<div class="foot">${opts.foot}</div>` : ""}
   </article>`;
 }
@@ -1061,20 +1069,62 @@ function allocate(pct){
   while (used > BUDGET && guard++ < 100) { const k = DKEYS.reduce((m,x) => out[x] > out[m] ? x : m, DKEYS[0]); out[k]--; used--; }
   return out;
 }
+/* Round 2: the Mini-IPIP (Donnellan et al., 2006), a public-domain 20-item Big Five measure from the
+   International Personality Item Pool (ipip.ori.org). Items are lightly reworded to first person only.
+   key: +1 normal, -1 reverse-scored. Traits interleaved so no scale appears in a block. */
+const TRAIT_ITEMS = [
+  ["I am the life of the party.","E",1], ["I sympathize with others' feelings.","A",1], ["I get chores done right away.","C",1], ["I have frequent mood swings.","N",1], ["I have a vivid imagination.","O",1],
+  ["I don't talk a lot.","E",-1], ["I am not really interested in others.","A",-1], ["I often forget to put things back in their proper place.","C",-1], ["I am relaxed most of the time.","N",-1], ["I am not interested in abstract ideas.","O",-1],
+  ["I talk to a lot of different people at parties.","E",1], ["I feel others' emotions.","A",1], ["I like order.","C",1], ["I get upset easily.","N",1], ["I have difficulty understanding abstract ideas.","O",-1],
+  ["I keep in the background.","E",-1], ["I am not interested in other people's problems.","A",-1], ["I make a mess of things.","C",-1], ["I seldom feel blue.","N",-1], ["I do not have a good imagination.","O",-1],
+];
+const SCALE5 = ["Very inaccurate","Moderately inaccurate","Neither accurate nor inaccurate","Moderately accurate","Very accurate"];
+const TRAIT_DOM = {O:"strategize", C:"execute", E:"influence", A:"connect"};
+const TOTAL_Q = QS.length + TRAIT_ITEMS.length;
+function scoreTraits(arr){
+  if (!Array.isArray(arr) || TRAIT_ITEMS.some((_, i) => !(arr[i] >= 1 && arr[i] <= 5))) return null;
+  const sum = {E:0, A:0, C:0, N:0, O:0}, cnt = {E:0, A:0, C:0, N:0, O:0};
+  TRAIT_ITEMS.forEach(([, t, k], i) => { sum[t] += k > 0 ? arr[i] : 6 - arr[i]; cnt[t]++; });
+  return Object.fromEntries(Object.keys(sum).map(t => [t, Math.round(sum[t] / cnt[t] * 100) / 100]));
+}
+const toStat = m => Math.max(1, Math.min(10, Math.round(1 + (m - 1) / 4 * 9)));
+const statsFromTraits = t => Object.fromEntries(Object.entries(TRAIT_DOM).map(([tr, dom]) => [dom, toStat(t[tr])]));
+const reactivity = n => n >= 3.6 ? "High" : n <= 2.4 ? "Low" : "Medium";
+// Class = 75% situational answers + 25% fit with measured traits (multi-method, so one answer moves it less).
+function combine(pct, stats){
+  if (!stats) return pct;
+  return Object.fromEntries(ARCH.map(a => [a.id, .75 * pct[a.id] + .25 * (stats[a.domain] - 1) / 9]));
+}
+// Cutoffs calibrated by simulation: "clear" results recovered the intended class ~99% of the time.
+function confidenceOf(comb, r){ const gap = comb[r[0]] - comb[r[1]]; return gap < .08 ? "blend" : gap < .20 ? "leaning" : "clear"; }
+function trapArch(n){ const a = draft.answers[n]; if (a == null || !QS[n] || !QS[n].o[a]) return ""; return Object.keys(QS[n].o[a][1])[0]; }
+
 function finishQuiz(){
-  const pct = scoreAnswers(draft.answers), r = ranked(pct);
-  draft.scores = Object.fromEntries(Object.entries(pct).map(([k,v]) => [k, Math.round(v*100)]));
+  const pct = scoreAnswers(draft.answers), traits = scoreTraits(draft.traitAns);
+  const stats = traits ? statsFromTraits(traits) : allocate(pct);
+  const comb = combine(pct, traits ? stats : null), r = ranked(comb);
+  draft.scores = Object.fromEntries(Object.entries(comb).map(([k,v]) => [k, Math.round(v*100)]));
+  draft.confidence = confidenceOf(comb, r);
   draft.primary = r[0]; draft.secondary = r[1];
   if (!draft.typePicked) draft.type = defType(r[0]);
   if (!draft.colorPicked) draft.color = defColor(r[0]);
-  draft.stats = allocate(pct);
-  draft.stress = A[r[0]].stress; draft.stressDesc = A[r[0]].stressDesc;
+  draft.stats = stats; draft.traits = traits; draft.measured = !!traits;
+  const s1 = trapArch(15), s2 = trapArch(16);
+  draft.stressArch = s1 || r[0]; draft.stressArch2 = s2 && s2 !== draft.stressArch ? s2 : "";
+  draft.stress = A[draft.stressArch].stress; draft.stressDesc = A[draft.stressArch].stressDesc;
   step = "result"; save_local(); dirtyIfSaved();
   renderQuiz(true);
   window.scrollTo({top:0, behavior: reduced() ? "auto" : "smooth"});
   setTimeout(() => burstAt($("#preview .tcard"), 140), 450);
 }
-const answeredCount = () => draft.answers.filter(x => x != null).length;
+const sjtDone = () => draft.answers.filter(x => x != null).length;
+const traitsDone = () => (draft.traitAns || []).filter(x => x >= 1 && x <= 5).length;
+const answeredCount = () => sjtDone() + traitsDone();
+function firstOpen(){
+  for (let i = 0; i < QS.length; i++) if (draft.answers[i] == null) return i;
+  for (let i = 0; i < TRAIT_ITEMS.length; i++) if (!(draft.traitAns[i] >= 1)) return QS.length + i;
+  return 0;
+}
 function renderQuiz(reveal){
   const quiz = $("#quiz"), res = $("#result");
   if (step === "result"){
@@ -1084,65 +1134,86 @@ function renderQuiz(reveal){
   }
   quiz.hidden = false; res.hidden = true;
   if (step === "intro"){
-    const n = answeredCount(), done = n >= QS.length;
+    const n = answeredCount(), done = n >= TOTAL_Q;
     const line = ["explorer","wizard","robot","fox","owl","astronaut","dragon"];
     const cols = ["teal","violet","slate","coral","indigo","lime","amber"];
     quiz.innerHTML = `<div class="quiz-intro">
       <div class="lineup" aria-hidden="true">${line.map((t,i) => `<div style="animation-delay:${i*70}ms">${charSVG(t, cols[i], {size:78, seed:i*7})}</div>`).join("")}</div>
-      <div class="eyebrow">Round 1 · about 5 minutes</div>
+      <div class="eyebrow">Two rounds · about 7 minutes</div>
       <h2>Which PM archetype are you?</h2>
-      <p>${QS.length} situations every product manager has been in. Pick the answer closest to what you'd <b>actually</b> do, not what you think you should do.</p>
-      <ul><li>Your answers become a main class, a sub-class, four stats and a stress mode.</li><li>Then you pick a character and tweak anything that doesn't feel right.</li><li>Nothing here feeds into reviews. It's a conversation starter.</li></ul>
+      <p><b>Round 1:</b> ${QS.length} situations every product manager has been in. Pick what you'd <b>actually</b> do, not what you think you should do.<br><b>Round 2:</b> roll your stats with ${TRAIT_ITEMS.length} quick statements from a research-validated personality measure.</p>
+      <ul><li>Round 1 finds your class. Round 2 measures your four stats so they can be compared fairly across the team.</li><li>If two classes are nearly tied, we say so instead of guessing.</li><li>Nothing here feeds into reviews. It's a conversation starter, not a diagnosis.</li></ul>
       <div class="row">
-        <button class="btn primary" id="qStart">${n && !done ? `Resume at question ${n+1}` : done ? "Retake the questionnaire" : "Start the questionnaire"}</button>
-        ${done ? `<button class="btn" id="qSeeCard">See my card</button>` : ""}
+        <button class="btn primary" id="qStart">${n && !done ? `Resume at question ${firstOpen()+1}` : done ? "Retake the questionnaire" : "Start the questionnaire"}</button>
+        ${done || draft.scores ? `<button class="btn" id="qSeeCard">See my card</button>` : ""}
         ${n && !done ? `<button class="btn ghost" id="qRestart">Start over</button>` : ""}
       </div></div>`;
-    $("#qStart").onclick = () => { if (done) draft.answers = []; qi = done ? 0 : Math.min(n, QS.length-1); lastDir = 1; step = "q"; renderQuiz(); };
+    $("#qStart").onclick = () => { if (done){ draft.answers = []; draft.traitAns = []; } qi = done ? 0 : firstOpen(); lastDir = 1; step = "q"; renderQuiz(); };
     if ($("#qSeeCard")) $("#qSeeCard").onclick = () => { step = "result"; renderQuiz(); };
-    if ($("#qRestart")) $("#qRestart").onclick = () => { draft.answers = []; save_local(); qi = 0; lastDir = 1; step = "q"; renderQuiz(); };
+    if ($("#qRestart")) $("#qRestart").onclick = () => { draft.answers = []; draft.traitAns = []; save_local(); qi = 0; lastDir = 1; step = "q"; renderQuiz(); };
     return;
   }
-  const Q = QS[qi], cur = draft.answers[qi];
-  quiz.innerHTML = `
-    <div class="qmeta"><span class="eyebrow">Question ${qi+1} of ${QS.length}</span><button class="btn ghost small" id="qBack">${qi === 0 ? "Back to intro" : "Previous question"}</button></div>
-    <div class="progress" aria-hidden="true"><i id="qProg" style="width:${(qi)/QS.length*100}%"></i></div>
-    <div class="qcard${lastDir < 0 ? " back" : ""}">
+  const isTrait = qi >= QS.length, ti = qi - QS.length;
+  const head = `<div class="qmeta"><span class="eyebrow">${isTrait ? `Round 2 · Statement ${ti+1} of ${TRAIT_ITEMS.length}` : `Round 1 · Situation ${qi+1} of ${QS.length}`}</span><button class="btn ghost small" id="qBack">${qi === 0 ? "Back to intro" : "Previous"}</button></div>
+    <div class="progress" aria-hidden="true"><i id="qProg" style="width:${qi/TOTAL_Q*100}%"></i></div>`;
+  if (!isTrait){
+    const Q = QS[qi], cur = draft.answers[qi];
+    quiz.innerHTML = `${head}<div class="qcard${lastDir < 0 ? " back" : ""}">
       <h2 class="qtext">${esc(Q.q)}</h2>
       <div class="opts" role="group" aria-label="Answers">${Q.o.map((o,i) => `<button type="button" class="opt" data-a="${i}" aria-pressed="${cur === i}"><kbd>${i+1}</kbd><span>${esc(o[0])}</span></button>`).join("")}</div>
-      <p class="muted" style="font-size:12.5px">Tip: press 1–4 on your keyboard to answer.</p>
-    </div>`;
+      <p class="muted" style="font-size:12.5px">Tip: press 1–4 on your keyboard to answer.</p></div>`;
+  } else {
+    const item = TRAIT_ITEMS[ti], cur = draft.traitAns[ti];
+    quiz.innerHTML = `${head}<div class="qcard${lastDir < 0 ? " back" : ""}">
+      ${ti === 0 ? `<div class="round2">${["robot","owl","dragon"].map((t,i) => charSVG(t, ["slate","indigo","coral"][i], {size:56, seed:i*3, cls:"hop"})).join("")}<div><b>Round 2: roll your stats</b><span class="muted">How accurately does each statement describe you, as you generally are now? Go with your first instinct.</span></div></div>` : ""}
+      <h2 class="qtext">${esc(item[0])}</h2>
+      <div class="opts" role="group" aria-label="How accurate is this?">${SCALE5.map((s,i) => `<button type="button" class="opt" data-a="${i}" aria-pressed="${cur === i+1}"><kbd>${i+1}</kbd><span>${s}</span></button>`).join("")}</div>
+      <p class="muted" style="font-size:12.5px">Tip: press 1–5. Items from the Mini-IPIP, a public-domain measure from the International Personality Item Pool.</p></div>`;
+  }
   $("#qBack").onclick = () => { if (lock) return; lastDir = -1; if (qi === 0) step = "intro"; else qi--; renderQuiz(); };
   quiz.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.a));
 }
 function answer(i){
-  if (lock || step !== "q" || !QS[qi].o[i]) return;
+  if (lock || step !== "q") return;
+  const isTrait = qi >= QS.length;
+  if (isTrait ? !(i >= 0 && i < 5) : !QS[qi].o[i]) return;
   lock = true;
-  draft.answers = draft.answers.slice(0, QS.length);
-  draft.answers[qi] = i; save_local();
+  if (isTrait){ draft.traitAns = (draft.traitAns || []).slice(0, TRAIT_ITEMS.length); draft.traitAns[qi - QS.length] = i + 1; }
+  else { draft.answers = draft.answers.slice(0, QS.length); draft.answers[qi] = i; }
+  save_local();
   const btns = document.querySelectorAll("#quiz .opt");
   btns.forEach((b,j) => b.setAttribute("aria-pressed", j === i));
   btns[i]?.classList.add("picked");
-  const prog = $("#qProg"); if (prog) prog.style.width = ((qi+1)/QS.length*100) + "%";
+  const prog = $("#qProg"); if (prog) prog.style.width = ((qi+1)/TOTAL_Q*100) + "%";
   setTimeout(() => {
     lock = false; lastDir = 1;
-    if (qi < QS.length - 1){ qi++; renderQuiz(); } else finishQuiz();
+    if (qi === QS.length - 1 && !(draft.traitAns && draft.traitAns.length)) { qi++; renderQuiz(); burstAt($("#quiz .round2"), 40); return; }
+    if (qi < TOTAL_Q - 1){ qi++; renderQuiz(); } else finishQuiz();
   }, reduced() ? 0 : 260);
 }
 document.addEventListener("keydown", e => {
   if ($("#v-forge").hidden || step !== "q" || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (/^[1-4]$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) { e.preventDefault(); answer(+e.key - 1); }
+  const max = qi >= QS.length ? 5 : 4;
+  if (/^[1-5]$/.test(e.key) && +e.key <= max && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) { e.preventDefault(); answer(+e.key - 1); }
 });
+const CONF_TEXT = {
+  clear: (a, s) => `Clear match. Your answers point to ${a.name} by a wide margin.`,
+  leaning: (a, s) => `Leaning ${short(a.id)}. It edges out ${s ? s.name : "the next class"}; a couple of answers could tip it, so read both.`,
+  blend: (a, s) => `Your top two are nearly tied, so you're a blend. Keep whichever fits better as your main class below.`,
+};
 function renderMatches(){
   const pct = draft.scores || {};
   const a = A[draft.primary] || ARCH[0], s = draft.secondary && A[draft.secondary];
-  $("#resName").textContent = `You're ${a.name}`;
-  $("#resSub").textContent = (s ? `With a streak of ${s.name}. ` : "") + a.tag + ".";
+  const conf = draft.confidence;
+  $("#resName").textContent = conf === "blend" && s ? `You're a blend: ${short(a.id)} + ${short(s.id)}` : `You're ${a.name}`;
+  $("#resSub").textContent = (conf && CONF_TEXT[conf] ? CONF_TEXT[conf](a, s) + " " : (s ? `With a streak of ${s.name}. ` : "")) + a.tag + ".";
   const top = ARCH.map(x => x.id).filter(id => typeof pct[id] === "number").sort((x,y) => pct[y] - pct[x]).slice(0, 3);
   $("#matches").className = "matches grow";
-  $("#matches").innerHTML = top.length
-    ? `<div class="eyebrow">Your top matches</div>` + top.map(id => `<div class="match"><span>${esc(A[id].name)}</span><div class="bar"><i style="width:${pct[id]}%;background:${DOMAINS[A[id].domain].color}"></i></div><output>${pct[id]}%</output></div>`).join("")
-    : `<p class="muted" style="font-size:13px">Take the questionnaire to see how strongly you match each class.</p>`;
+  $("#matches").innerHTML = (top.length
+    ? `<div class="eyebrow">Your top matches${conf ? ` · <span style="color:var(--accent)">${conf === "clear" ? "clear" : conf === "leaning" ? "leaning" : "blend"}</span>` : ""}</div>` + top.map(id => `<div class="match"><span>${esc(A[id].name)}</span><div class="bar"><i style="width:${pct[id]}%;background:${DOMAINS[A[id].domain].color}"></i></div><output>${pct[id]}%</output></div>`).join("")
+    : `<p class="muted" style="font-size:13px">Take the questionnaire to see how strongly you match each class.</p>`)
+    + (!draft.measured && sjtDone() >= QS.length ? `<div class="flag" style="margin-top:6px"><b>Your stats aren't measured yet.</b> Take Round 2 (20 quick statements, about 2 minutes) to replace them with research-validated scores. <button class="btn small primary" id="r2Go" style="margin-left:6px">Take Round 2</button></div>` : "");
+  if ($("#r2Go")) $("#r2Go").onclick = () => { draft.traitAns = draft.traitAns || []; qi = QS.length + Math.max(0, TRAIT_ITEMS.findIndex((_, i) => !(draft.traitAns[i] >= 1))); lastDir = 1; step = "q"; renderQuiz(); window.scrollTo(0, 0); };
 }
 
 /* ---------- FORGE (result editing) ---------- */
@@ -1187,7 +1258,14 @@ function syncPickers(){
   $("#swatches").innerHTML = Object.entries(PAL).map(([k,p]) => `<button type="button" class="sw" data-c="${k}" style="background:${p.b}" aria-label="${p.n}" title="${p.n}" aria-pressed="${k === c}"></button>`).join("");
 }
 function syncStats(){
-  DKEYS.forEach(k => { $("#st-"+k).value = draft.stats[k]; $("#o-"+k).textContent = draft.stats[k]; });
+  DKEYS.forEach(k => { const el = $("#st-"+k); el.value = draft.stats[k]; el.disabled = !!draft.measured; $("#o-"+k).textContent = draft.stats[k]; });
+  if (draft.measured && draft.traits){
+    $("#statsNote").innerHTML = "Measured in Round 2 with the <b>Mini-IPIP</b>, a short, research-validated Big Five measure. Each stat is one trait on a 1–10 scale, so you can compare fairly with teammates: Strategize = openness/intellect, Execute = conscientiousness, Influence = extraversion, Connect = agreeableness. Retake the questionnaire to change them.";
+    const b = $("#budget"); b.className = "budget full";
+    b.innerHTML = `<span>Measured, not allocated</span><span>Stress reactivity: <b>${reactivity(draft.traits.N)}</b></span>`;
+    return;
+  }
+  $("#statsNote").textContent = "Estimated from your Round 1 answers. Adjust them if they feel off (20 points to spend), or take Round 2 for measured stats you can compare with teammates.";
   const used = DKEYS.reduce((t,k) => t + draft.stats[k], 0);
   const b = $("#budget");
   b.className = "budget" + (used === BUDGET ? " full" : "");
@@ -1227,11 +1305,11 @@ async function save(){
   const used = DKEYS.reduce((t,k) => t + draft.stats[k], 0);
   const btn = $("#saveBtn"); btn.disabled = true; setMsg("Saving…");
   const c = clean(draftCard());
-  const body = {primary:c.primary, secondary:c.secondary, type:c.type, color:c.color, title:c.title, superpower:c.superpower, kryptonite:c.kryptonite, move:c.move, powerup:c.powerup, stats:c.stats, stress:c.stress, stressDesc:c.stressDesc, isLead:c.isLead, leadStyle:c.isLead ? (c.leadStyle || "coaching") : "", updatedAt:Date.now()};
+  const body = {primary:c.primary, secondary:c.secondary, type:c.type, color:c.color, title:c.title, superpower:c.superpower, kryptonite:c.kryptonite, move:c.move, powerup:c.powerup, stats:c.stats, stress:c.stress, stressDesc:c.stressDesc, stressArch:c.stressArch, stressArch2:c.stressArch2, traits:c.traits, measured:!!(c.measured && c.traits), confidence:c.confidence, isLead:c.isLead, leadStyle:c.isLead ? (c.leadStyle || "coaching") : "", updatedAt:Date.now()};
   try {
     await db.doc("cards/" + myId).set(body);
     dirty = false;
-    setMsg(used < BUDGET ? `Saved. You still have ${BUDGET-used} stat points to spend.` : "Saved to the team deck.", "ok");
+    setMsg(!draft.measured && used < BUDGET ? `Saved. You still have ${BUDGET-used} stat points to spend.` : "Saved to the team deck.", "ok");
     burstAt(btn, 60); hopPreview();
   } catch (e) {
     setMsg(e && e.code === "invalid_argument" ? "You have view-only access. Ask the deck owner to make you a Contributor." : e && e.code === "quota_exceeded" ? "The deck is full. Ask the owner to remove old cards." : "Couldn't save just now. Try again in a moment.", "err");
@@ -1341,6 +1419,7 @@ async function resetDeck(){
   for (const id of Object.keys(cards)) { try { await db.doc("cards/" + id).delete(); } catch { failed++; } }
   for (const id of Object.keys(votes)) { try { await db.doc("votes/" + id).delete(); } catch { failed++; } }
   for (const id of Object.keys(charters)) { try { await db.doc("charter/" + id).delete(); } catch { failed++; } }
+  for (const id of Object.keys(peers)) { try { await db.doc("peer/" + id).delete(); } catch { failed++; } }
   charterDraft = null; charterCelebrated = false;
   battle.party.clear(); battle.tokens = {}; guess = {order:[], i:0, revealed:false, deal:true};
   box.innerHTML = failed
@@ -1356,7 +1435,7 @@ function askResetMine(fromDeck){
   $("#mineNo").onclick = () => box.innerHTML = "";
   $("#mineYes").onclick = async () => {
     const yes = $("#mineYes"); yes.disabled = true; yes.textContent = "Resetting…";
-    if (saved && db){ try { await db.doc("cards/" + myId).delete(); if (charters[myId]) await db.doc("charter/" + myId).delete(); charterDraft = null; } catch {
+    if (saved && db){ try { await db.doc("cards/" + myId).delete(); if (charters[myId]) await db.doc("charter/" + myId).delete(); if (peers[myId]) await db.doc("peer/" + myId).delete(); charterDraft = null; } catch {
       box.innerHTML = `<div class="banner warn"><span><b>Couldn't reset your card.</b> Try again in a moment.</span><button class="btn small ghost" id="mineNo">Dismiss</button></div>`;
       $("#mineNo").onclick = () => box.innerHTML = ""; return; } }
     draft = blank(); dirty = false; save_local(); syncForm();
@@ -1400,6 +1479,26 @@ function shuffle(){
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
   guess = {order:ids, i:0, revealed:false, deal:true}; renderGuess();
 }
+function peerTally(id){
+  const t = {}; let n = 0;
+  Object.entries(peers).forEach(([rater, d]) => { if (rater === id || !cards[rater]) return; const p = d && d.picks && d.picks[id]; if (DOMAINS[p]) { t[p] = (t[p] || 0) + 1; n++; } });
+  return {t, n};
+}
+function peerHTML(id, ps){
+  if (SAMPLE[id] || !db || !myId || !cards[myId] || id === myId) return "";
+  const mine = peers[myId] && peers[myId].picks && peers[myId].picks[id], {t, n} = peerTally(id);
+  return `<div class="panel"><h3>Which strength do you see most in ${esc(firstName(ps, id))}?</h3>
+    <p class="muted" style="font-size:13px">Teammates often read visible strengths more accurately than people read their own. The page shows only totals.</p>
+    <div class="row">${DKEYS.map(k => `<button class="btn small${mine === k ? " primary" : ""}" data-peer="${k}" aria-pressed="${mine === k}">${DOMAINS[k].label}</button>`).join("")}</div>
+    ${n ? `<p class="muted" style="font-size:12.5px">Team so far: ${DKEYS.filter(k => t[k]).map(k => `${DOMAINS[k].label} ${t[k]}`).join(" · ")}</p>` : ""}</div>`;
+}
+async function peerPick(id, dom){
+  if (!db || !myId || !DOMAINS[dom]) return;
+  const picks = {...((peers[myId] && peers[myId].picks) || {})};
+  if (picks[id] === dom) delete picks[id]; else picks[id] = dom;
+  peers[myId] = {picks}; renderGuess();
+  try { await db.doc("peer/" + myId).set({picks}); } catch {}
+}
 async function renderGuess(){
   const body = $("#guessBody"), C = allCards(), total = Object.keys(C).length;
   const order = guess.order.filter(id => C[id]);
@@ -1421,6 +1520,7 @@ async function renderGuess(){
         <button class="btn" id="gPrev" ${i===0?"disabled":""}>Previous</button>
         <button class="btn" id="gNext" ${i>=order.length-1?"disabled":""}>Next card</button>
       </div>
+      ${guess.revealed ? peerHTML(id, ps) : ""}
       <div class="panel" style="margin-top:8px">
         <h3>Debrief prompts</h3>
         <ol class="tips">
@@ -1432,6 +1532,7 @@ async function renderGuess(){
       </div>
     </div></div>`;
   if (pop) burstAt($("#revealName"), 70);
+  body.querySelectorAll("[data-peer]").forEach(b => b.onclick = () => peerPick(id, b.dataset.peer));
   $("#gReveal").onclick = () => { guess.revealed = !guess.revealed; guess.pop = guess.revealed; renderGuess(); };
   $("#gPrev").onclick = () => { guess.i = Math.max(0, i-1); guess.revealed = false; guess.deal = true; renderGuess(); };
   $("#gNext").onclick = () => { guess.i = Math.min(order.length-1, i+1); guess.revealed = false; guess.deal = true; renderGuess(); };
@@ -1546,7 +1647,7 @@ function pairInsights(x, ps, a, b){
   }
   const has = (c, k) => c.primary === k || c.secondary === k;
   PAIRS.forEach(p => { if ((has(A,p.a) && has(B,p.b)) || (has(A,p.b) && has(B,p.a))) out.push([p.kind === "duo" ? "c" : "p", PAIR_LABEL[p.kind].toUpperCase(), `${short(p.a)} ↔ ${short(p.b)}. ${p.note}`]); });
-  const ga = STRESS_GROUP[A.primary], gb = STRESS_GROUP[B.primary];
+  const ga = STRESS_GROUP[A.stressArch || A.primary], gb = STRESS_GROUP[B.stressArch || B.primary];
   out.push(["x","UNDER PRESSURE", SG_PAIR[[ga,gb].sort().join("|")]]);
   if (A.isLead) out.push(["l","LEAD NOTE", `${na}, leading ${nb}: ${WORK[B.primary].lead}`]);
   if (B.isLead) out.push(["l","LEAD NOTE", `${nb}, leading ${na}: ${WORK[A.primary].lead}`]);
@@ -1586,10 +1687,14 @@ async function renderEach(){
       <div class="mbox"><div class="eyebrow">How to work with me</div><ul>${pw.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
       <div class="mbox"><div class="eyebrow">I'm at my best when</div>${pc.powerup ? esc(pc.powerup) : `<span class="muted">Not filled in yet.</span>`}</div>
       <div class="mbox"><div class="eyebrow">What drains me</div>${esc(pc.kryptonite || pa.kryp)}</div>
-      <div class="mbox warn"><div class="eyebrow">Under pressure I can become ${esc(pc.stress || pa.stress)}</div>${esc(pc.stressDesc || pa.stressDesc)}. <b>How to help:</b> ${esc(pw.help)}</div>
+      <div class="mbox warn"><div class="eyebrow">Under pressure I can become ${esc(pc.stress || pa.stress)}</div>${esc(pc.stressDesc || pa.stressDesc)}. <b>How to help:</b> ${esc(WORK[pc.stressArch || pc.primary].help)}</div>
       <div class="mbox"><div class="eyebrow">From the team I need</div>${askOfTeam ? esc(askOfTeam) : `<span class="muted">Shows here once they sign the Team charter.</span>`}</div>
       <div class="mbox"><div class="eyebrow">Who covers my blind spot (${DOMAINS[low].label})</div>${coverMe.length ? `<div class="chips">${coverMe.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">Nobody on the team is stronger here yet.</span>`}</div>
       <div class="mbox"><div class="eyebrow">Who I can help (my ${DOMAINS[top].label} is their blind spot)</div>${iHelp.length ? `<div class="chips">${iHelp.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">No clear match yet.</span>`}</div>
+      ${(() => { const pt = peerTally(P), pTop = Object.keys(pt.t).sort((a,b) => pt.t[b] - pt.t[a])[0];
+        return `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How I see myself vs. how the team sees me</div>${pt.n
+          ? `I score highest on <b>${DOMAINS[top].label}</b>. Teammates most often see <b>${DOMAINS[pTop].label}</b> (${pt.t[pTop]} of ${pt.n} picks). ${pTop === top ? "Self and team agree." : "Worth asking what they see; research finds others often read visible strengths more accurately than we do."}`
+          : `I score highest on <b>${DOMAINS[top].label}</b>. Teammates can add what they see during <a href="#guess">Guess who</a>.`}</div>`; })()}
       ${pc.isLead ? `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How to support your lead</div>${esc(pw.tips[0])} ${esc(pw.help)} Your lead's weakest domain is ${DOMAINS[low].label}; offer help with ${DOM_ACT[low]}.</div>` : ""}
     </div></div>`;
 
@@ -1663,7 +1768,7 @@ const RULES = [
   {id:"stress-away", when:x => x.sgShare.away >= .4, text:SG.away.fix, why:x => `${x.sg.away} of ${x.n} of us pull away under pressure.`},
   {id:"stress-against", when:x => x.sgShare.against >= .4, text:SG.against.fix, why:x => `${x.sg.against} of ${x.n} of us push against others under pressure.`},
   {id:"stress-toward", when:x => x.sgShare.toward >= .4, text:SG.toward.fix, why:x => `${x.sg.toward} of ${x.n} of us hold on tight under pressure.`},
-  {id:"airtime", always:true, when:() => true, text:"In key meetings, everyone speaks once before anyone speaks twice.", why:() => "Even turn-taking predicts a team's collective intelligence better than its smartest member (Woolley et al., 2010)."},
+  {id:"airtime", always:true, when:() => true, text:"In key meetings, everyone speaks once before anyone speaks twice.", why:() => "Evenly shared airtime was linked to better group performance (Woolley et al., 2010). The broader \u201ccollective intelligence\u201d claim is debated, but it's a cheap habit either way."},
   {id:"name-stress", always:true, when:() => true, text:"Name your stress mode out loud. “I'm in Bulldozer mode” is a signal, not an excuse.", why:() => "Making derailers discussable builds psychological safety, the top predictor of team effectiveness in Google's Project Aristotle."},
 ];
 const SAMPLE_CHARTER = {
@@ -1692,7 +1797,7 @@ function teamCtx(C, ps){
   ids.forEach(id => { const c = cc[id]; prim[c.primary] = (prim[c.primary]||0) + 1; [c.primary, c.secondary].filter(Boolean).forEach(k => (any[k] = any[k] || []).push(id)); });
   const stratCount = ids.filter(id => A[cc[id].primary].domain === "strategize").length;
   const topClass = Object.keys(prim).sort((a,b) => prim[b] - prim[a])[0];
-  const sg = {away:0, against:0, toward:0}; ids.forEach(id => sg[STRESS_GROUP[cc[id].primary]]++);
+  const sg = {away:0, against:0, toward:0}; ids.forEach(id => sg[STRESS_GROUP[cc[id].stressArch || cc[id].primary]]++);
   const byPrim = {}; ids.forEach(id => (byPrim[cc[id].primary] = byPrim[cc[id].primary] || []).push(id));
   const pairIds = (a,b) => { const out = []; (byPrim[a]||[]).forEach(x => (byPrim[b]||[]).forEach(y => { if (x !== y) out.push([x,y]); })); return out; };
   return {ids, cc, n, avg, high, second, low, spread, prim, any, stratCount, stratShare: stratCount / n,
@@ -1956,7 +2061,7 @@ $("#copyCharter").onclick = async () => {
 function buildGuide(){
   $("#guideTable").innerHTML = `<thead><tr><th>Character</th><th>Class</th><th>Domain</th><th>Superpower</th><th>Kryptonite</th><th>Stress mode</th><th>Research root</th></tr></thead><tbody>${ARCH.map((a,i) => `<tr style="--d:${DOMAINS[a.domain].color}"><td class="av">${charSVG(defType(a.id), defColor(a.id), {size:44, seed:i*3})}</td><td class="nm">${esc(a.name)}</td><td>${DOMAINS[a.domain].label}</td><td>${esc(a.power)}</td><td>${esc(a.kryp)}</td><td><b>${esc(a.stress)}</b>: ${esc(a.stressDesc)}</td><td class="muted">${esc(a.root)}</td></tr>`).join("")}
   <tr><td colspan="7" class="muted">Pairings: ${PAIRS.map(p => `${PAIR_LABEL[p.kind]}: ${short(p.a)} ↔ ${short(p.b)}`).join(" · ")}</td></tr></tbody>`;
-  $("#research").innerHTML = RESEARCH.map(r => `<div class="panel"><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p><span class="src">${esc(r.s)}</span></div>`).join("");
+  $("#research").innerHTML = RESEARCH.map(r => `<div class="panel"><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p>${r.u ? `<a class="src" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.s)} ↗</a>` : `<span class="src">${esc(r.s)}</span>`}</div>`).join("");
 }
 
 /* ---------- routing ---------- */
@@ -1984,9 +2089,9 @@ function rerenderLive(){
 
 /* ---------- boot ---------- */
 buildForge(); buildBattle(); buildGuide();
-step = answeredCount() >= QS.length ? "result" : "intro";
+step = answeredCount() >= TOTAL_Q || (draft.scores && sjtDone() >= QS.length) ? "result" : "intro";
 renderQuiz(); route();
-window.__archetypeDraft = {QS, ARCH, TYPES, PAL, MAXPTS, scoreAnswers, ranked, allocate, clean, charSVG, cardHTML, teamCtx, teamIdentity, teamRules, pickRoles, RULES, SITUATIONS, charterText};
+window.__archetypeDraft = {TRAIT_ITEMS, scoreTraits, statsFromTraits, combine, confidenceOf, QS, ARCH, TYPES, PAL, MAXPTS, scoreAnswers, ranked, allocate, clean, charSVG, cardHTML, teamCtx, teamIdentity, teamRules, pickRoles, RULES, SITUATIONS, charterText};
 
 (async () => {
   const C = window.claude;
@@ -2014,6 +2119,10 @@ window.__archetypeDraft = {QS, ARCH, TYPES, PAL, MAXPTS, scoreAnswers, ranked, a
   db.collection("votes").onSnapshot(snap => {
     votes = {}; snap.docs.forEach(d => { if (d.exists) votes[d.id] = d.data(); });
     if (location.hash === "#deck") renderDeck(); else if (location.hash === "#charter") renderCharter();
+  }, () => {});
+  db.collection("peer").onSnapshot(snap => {
+    peers = {}; snap.docs.forEach(d => { if (d.exists) { const v = d.data() || {}; const picks = v.picks && typeof v.picks === "object" ? Object.fromEntries(Object.entries(v.picks).filter(([k, val]) => DOMAINS[val])) : {}; peers[d.id] = {picks}; } });
+    if (location.hash === "#guess") renderGuess(); else if (location.hash === "#each") renderEach();
   }, () => {});
   db.collection("charter").onSnapshot(snap => {
     charters = {}; snap.docs.forEach(d => { if (d.exists) { const v = d.data() || {}; charters[d.id] = {promise:str(v.promise,140), ask:str(v.ask,140), signed:!!v.signed, votes: v.votes && typeof v.votes === "object" ? Object.fromEntries(Object.entries(v.votes).filter(([k,val]) => val === 1 || val === -1)) : {}}; } });

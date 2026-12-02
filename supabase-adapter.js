@@ -25,7 +25,7 @@
   var sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, storageKey: "archetype-draft-auth" },
   });
-  var COLLECTIONS = { cards: true, votes: true, charter: true };
+  var COLLECTIONS = { cards: true, votes: true, charter: true, peer: true };
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   var uid = null, ready = null;

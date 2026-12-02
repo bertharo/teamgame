@@ -10,7 +10,7 @@ create extension if not exists pgcrypto with schema extensions;
 -- One row per player per collection: cards, votes (leadership-style votes), charter.
 -- The row id is always the player's auth user id, so each player owns exactly one row per collection.
 create table if not exists public.docs (
-  collection text not null check (collection in ('cards', 'votes', 'charter')),
+  collection text not null,
   id uuid not null,
   data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now(),
@@ -45,6 +45,11 @@ grant select, insert, update on public.profiles to authenticated;
 grant select on public.app_owner to authenticated;
 revoke all on public.app_secret from anon, authenticated;
 revoke all on public.docs, public.profiles, public.app_owner from anon;
+
+-- Allowed collections (cards, leadership votes, charter entries, peer strength picks).
+-- Dropped and re-added so re-running this file upgrades older installs.
+alter table public.docs drop constraint if exists docs_collection_check;
+alter table public.docs add constraint docs_collection_check check (collection in ('cards', 'votes', 'charter', 'peer'));
 
 alter table public.docs enable row level security;
 alter table public.profiles enable row level security;
