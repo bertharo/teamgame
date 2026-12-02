@@ -289,6 +289,39 @@ table.g td.av svg{width:44px;height:44px}
 .sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
 .sec-h p{max-width:62ch;color:var(--muted);margin-top:4px}
 
+/* ---------- each other ---------- */
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.dir{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;text-align:left;transition:transform .15s,border-color .15s;animation:enter .45s ease both;font-size:13px}
+.dir:hover{transform:translateY(-2px);border-color:var(--accent)}
+.dir svg.ch{width:52px;height:52px;grid-row:span 3}
+.dir b{font-size:15px;overflow-wrap:anywhere}
+.dir .cls{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.dir .ask{overflow-wrap:anywhere}
+.dir .ask em{font-style:normal;color:var(--muted)}
+.eo-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.eo-pick select{width:auto;min-width:170px;max-width:100%}
+.manual{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start}
+.manual .who-big{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.manual .who-big svg.ch{width:150px;height:150px}
+.manual .who-big b{font-family:var(--f-display);font-size:22px;overflow-wrap:anywhere}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.mbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:13.5px;overflow-wrap:anywhere}
+.mbox .eyebrow{font-size:10px;margin-bottom:3px}
+.mbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.mbox.warn{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.mbox.warn .eyebrow{color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid var(--line);border-radius:20px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.pchip svg.ch{width:26px;height:26px}
+.pair-head{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
+.pair-head svg.ch{width:84px;height:84px}
+.pair-head .amp{font-family:var(--f-display);font-size:28px;font-weight:800;color:var(--muted)}
+.insights{display:flex;flex-direction:column;gap:8px}
+.ins{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:13.5px;animation:enter .4s ease both}
+.ins .tag{font-family:var(--f-mono);font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:5px;border:1px solid currentColor;align-self:start;margin-top:2px;white-space:nowrap}
+.ins .tag.c{color:var(--strat)} .ins .tag.s{color:var(--conn)} .ins .tag.p{color:var(--exec)} .ins .tag.x{color:var(--danger)} .ins .tag.l{color:var(--accent)} .ins .tag.q{color:var(--infl)}
+@media (max-width:860px){ .manual{grid-template-columns:minmax(0,1fr)} .manual .who-big svg.ch{width:110px;height:110px} }
+
 /* ---------- charter ---------- */
 .charter-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:28px}
 .compass-wrap{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px;min-width:0}
@@ -424,6 +457,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
     <a href="#deck">Team deck<span class="n" id="deckCount">0</span></a>
     <a href="#guess">Guess who</a>
     <a href="#battle">Boss battle</a>
+    <a href="#each">Each other</a>
     <a href="#charter">Team charter</a>
     <a href="#guide">Field guide</a>
   </nav>
@@ -578,6 +612,14 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
         <div class="party" id="party"></div>
       </div>
     </div>
+  </section>
+
+  <!-- EACH OTHER -->
+  <section id="v-each" hidden>
+    <div class="sec-h">
+      <div><h2>Each other</h2><p>For a new team: who to ask for what, how to work with each person, and how any two of you fit together. Built from everyone's cards, so it updates as people save.</p></div>
+    </div>
+    <div id="eachBody"></div>
   </section>
 
   <!-- CHARTER -->
@@ -964,7 +1006,7 @@ let sampleOn = false;
 let guess = {order:[], i:0, revealed:false, deal:true};
 let battle = {boss:Math.floor(Math.random()*BOSSES.length), stressed:false, party:new Set(), tokens:{}, buff:0, secs:600, running:false, iv:null, drop:true};
 let dealDeck = true;
-const renderTok = {deck:0, guess:0, party:0, charter:0};
+const renderTok = {deck:0, guess:0, party:0, charter:0, each:0};
 
 const allCards = () => sampleOn ? {...SAMPLE, ...cards} : cards;
 async function names(ids){
@@ -1350,7 +1392,7 @@ async function setupHosted(){
 }
 document.querySelectorAll("[data-reset-mine]").forEach(b => b.onclick = () => askResetMine(!!b.closest("#v-deck")));
 
-function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); }
+function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); if (location.hash === "#each") renderEach(); }
 
 /* ---------- GUESS WHO ---------- */
 function shuffle(){
@@ -1450,6 +1492,127 @@ function buildBattle(){
     if (!reduced()){ const s = document.createElement("span"); s.className = "float"; s.textContent = "+5"; $("#scoreBox").appendChild(s); setTimeout(() => s.remove(), 1000); }
   };
   $("#buffReset").onclick = () => { battle.buff = 0; $("#buff").textContent = "+0"; };
+}
+
+/* ---------- EACH OTHER ---------- */
+const WORK = {
+  cartographer:{ask:"Framing a messy problem and seeing the options", tips:["Bring me the problem early, before anyone has picked a solution.","Give me a little quiet time; I'll come back with a map, not a monologue."], help:"If I go quiet, ask for my rough draft now. Partial is fine.", lead:"Give context and time; ask for options, not answers. Set a decision date so the mapping ends."},
+  spark:{ask:"New angles when a problem feels stuck", tips:["Riff with me before you critique; the third idea is usually the good one.","Help me pick one idea and name the first small step."], help:"If I'm chasing a new idea mid-sprint, ask how it helps what we're shipping.", lead:"Give room to explore, then hard focus. Pair them with a Builder or Finisher."},
+  scout:{ask:"Customer, competitor and partner intel, and intros", tips:["Ask me who we should talk to; I probably know someone.","Loop me in early on new bets so I can test them outside."], help:"If I'm always out of the room, pull me into the decision meeting directly.", lead:"Point their network at the team's biggest unknowns and ask for one insight a week."},
+  conductor:{ask:"Untangling who owns what and getting a decision made", tips:["Tell me early when ownership is unclear.","Come to decision meetings with a recommendation, not just updates."], help:"If I'm adding process, ask me which step we can drop.", lead:"Give real decision rights, not just coordination. Make sure they own work, not only meetings."},
+  driver:{ask:"Getting stalled work moving again", tips:["Tell me the decision you need and the deadline; I'll clear the path.","Tell me when I'm moving too fast. I'd rather hear it in the moment."], help:"If I'm bulldozing, ask me to pause and hear the quietest person.", lead:"Aim the urgency at the right fights, and coach them to bring people along."},
+  skeptic:{ask:"Pressure-testing a plan before it meets reality", tips:["Send me drafts when you want them stronger, not when you want applause.","My questions are about the idea, never about you."], help:"If I'm cross-examining everything, ask me which risk matters most.", lead:"Invite their critique at the right moment, and ask for a fix with every flaw."},
+  glue:{ask:"Reading the room and easing tension", tips:["Ask me how people are really doing; I usually know.","Make it safe for me to disagree. I won't always volunteer it."], help:"If I'm agreeing with everyone, ask me directly what I would do.", lead:"Recognize the invisible work, and ask for their honest view one-to-one."},
+  builder:{ask:"Turning a plan into a rhythm that runs", tips:["Give me the goal and the constraints; I'll design the system.","Warn me before priorities change, and tell me why."], help:"If I'm defending the process, ask what it's for and whether it still serves that.", lead:"Give stable scope and ownership of how the team runs. Explain the why behind changes."},
+  finisher:{ask:"Catching what everyone else missed before launch", tips:["Agree on the quality bar with me up front.","Put review time in the plan, not at the last minute."], help:"If everything is waiting on my review, ask what's truly launch-blocking.", lead:"Define “good enough” together, and coach them to delegate the polish."},
+  oracle:{ask:"Data, technical depth and domain answers", tips:["Ask me the real question, not just for a number.","Give me time to dig; I'll come back with the answer and the caveats."], help:"If I'm lecturing, ask me for the one-line version.", lead:"Connect their depth to business outcomes, and give them a seat in decisions."},
+  whisperer:{ask:"What customers really think and why they churn", tips:["Ask me who the customer is before we build anything.","Push back if I over-index on one loud customer."], help:"If one customer's request is taking over, ask how many others want it.", lead:"Bring them into roadmap decisions early, and pair them with data to balance anecdotes."},
+  storyteller:{ask:"Pitches, exec updates and making the case", tips:["Bring me in before the big room, not the night before.","Hold me to evidence; I'm better when someone checks my claims."], help:"If I sound more certain than the facts, ask me what we actually know.", lead:"Give them the big moments, and pair them with a Skeptic or Oracle for substance."},
+};
+const DOM_ACT = {strategize:"framing problems and long-range bets", execute:"plans, timelines and shipping", influence:"pitches, exec updates and selling ideas", connect:"team climate, stakeholders and customers"};
+const SG_PAIR = {
+  "away|away":"Under pressure you both go quiet. Agree now that either of you can call a 15-minute sync, no agenda needed.",
+  "against|against":"Under pressure you'll both push hard. Take turns: one proposes, the other pressure-tests, then swap.",
+  "toward|toward":"Under pressure you'll both over-function. Agree on what “good enough” means before the deadline, not during it.",
+  "against|away":"Under pressure one of you pushes harder while the other withdraws. The pusher asks directly; the quiet one says “I need an hour” instead of going silent.",
+  "away|toward":"Under pressure one of you withdraws while the other picks up the slack. Say out loud who owns what so nobody quietly carries it all.",
+  "against|toward":"Under pressure one of you pushes while the other says yes to keep the peace. The pusher should invite disagreement; the other should feel free to say no.",
+};
+const STARTERS = [
+  "What's the best project you've worked on, and what made the team work?",
+  "What's one thing people often get wrong about how you work?",
+  "How do you like to get feedback: in the moment, in writing, or in a 1:1?",
+  "What does a great week at work look like for you?",
+  "What's a product decision you'd make differently now?",
+  "When do you do your best thinking, and how can I protect that time?",
+  "What's something outside work that shapes how you work?",
+  "What would you want a new teammate to know about you in week one?",
+];
+let eo = {person:null, a:null, b:null};
+const topDom = c => [...DKEYS].sort((p,q) => c.stats[q] - c.stats[p])[0];
+const lowDom = c => [...DKEYS].sort((p,q) => c.stats[p] - c.stats[q])[0];
+function pchip(x, ps, id){ const c = x.cc[id]; return `<span class="pchip">${charSVG(c.type, c.color, {size:26, seed:hash(id)})}${esc(firstName(ps,id))}</span>`; }
+function pairInsights(x, ps, a, b){
+  const A = x.cc[a], B = x.cc[b], na = esc(firstName(ps,a)), nb = esc(firstName(ps,b)), out = [];
+  const ta = topDom(A), tb = topDom(B);
+  // Where one person is clearly stronger in a domain the other is weak in.
+  const gap = (X, Y) => DKEYS.filter(k => Y.stats[k] <= 5 && X.stats[k] - Y.stats[k] >= 3).sort((p,q) => (X.stats[q] - Y.stats[q]) - (X.stats[p] - Y.stats[p]))[0];
+  const gB = gap(B, A), gA = gap(A, B);
+  if (gB) out.push(["c","COVERS", `${nb} is strong where ${na} is thin (${DOMAINS[gB].label}: ${B.stats[gB]} vs ${A.stats[gB]}). ${na}, bring ${nb} in on ${DOM_ACT[gB]}.`]);
+  if (gA) out.push(["c","COVERS", `${na} is strong where ${nb} is thin (${DOMAINS[gA].label}: ${A.stats[gA]} vs ${B.stats[gA]}). ${nb}, bring ${na} in on ${DOM_ACT[gA]}.`]);
+  if (ta === tb){
+    const both = [...DKEYS].sort((p,q) => (A.stats[p] + B.stats[p]) - (A.stats[q] + B.stats[q]))[0];
+    out.push(["s","SAME LENS", `You both lead with ${DOMAINS[ta].label}, so you'll understand each other fast. Together you're thinnest on ${DOMAINS[both].label}; pull in someone else for ${DOM_ACT[both]}.`]);
+  }
+  const has = (c, k) => c.primary === k || c.secondary === k;
+  PAIRS.forEach(p => { if ((has(A,p.a) && has(B,p.b)) || (has(A,p.b) && has(B,p.a))) out.push([p.kind === "duo" ? "c" : "p", PAIR_LABEL[p.kind].toUpperCase(), `${short(p.a)} ↔ ${short(p.b)}. ${p.note}`]); });
+  const ga = STRESS_GROUP[A.primary], gb = STRESS_GROUP[B.primary];
+  out.push(["x","UNDER PRESSURE", SG_PAIR[[ga,gb].sort().join("|")]]);
+  if (A.isLead) out.push(["l","LEAD NOTE", `${na}, leading ${nb}: ${WORK[B.primary].lead}`]);
+  if (B.isLead) out.push(["l","LEAD NOTE", `${nb}, leading ${na}: ${WORK[A.primary].lead}`]);
+  out.push(["q","COFFEE CHAT", `Ask each other: “${STARTERS[fnv([a,b].sort().join("|")) % STARTERS.length]}”`]);
+  return out;
+}
+async function renderEach(){
+  const body = $("#eachBody"), C = allCards(), n = Object.keys(C).length;
+  if (n < 2){
+    body.innerHTML = `<div class="empty-state"><div class="lineup" aria-hidden="true">${["fox","penguin","knight"].map((t,i) => charSVG(t, ["coral","indigo","violet"][i], {size:64, seed:i*7})).join("")}</div><h3>This needs at least two cards</h3><p>Once teammates save their cards, this shows who to ask for what, how to work with each person, and how any two of you fit together.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#forge">Take the questionnaire</a><button class="btn" id="eSample">Preview with the sample team</button></div></div>`;
+    $("#eSample").onclick = () => { toggleSample(); renderEach(); };
+    return;
+  }
+  const tok = ++renderTok.each;
+  const ps = await names(Object.keys(C));
+  if (tok !== renderTok.each) return;
+  const x = teamCtx(C, ps), ids = x.ids, ch = allCharters();
+  const meIn = myId && x.cc[myId] ? myId : null;
+  if (!x.cc[eo.person]) eo.person = meIn || ids[0];
+  if (!x.cc[eo.a]) eo.a = meIn || ids[0];
+  if (!x.cc[eo.b] || eo.b === eo.a) eo.b = ids.find(id => id !== eo.a);
+  const opt = sel => ids.map(id => `<option value="${esc(id)}" ${id === sel ? "selected" : ""}>${esc(nm(ps,id))}${id === myId ? " (you)" : ""}</option>`).join("");
+
+  // directory
+  const dir = ids.map((id,i) => { const c = x.cc[id], a = A[c.primary], w = WORK[c.primary];
+    return `<button type="button" class="dir" data-person="${esc(id)}" style="animation-delay:${i*40}ms">${charSVG(c.type, c.color, {size:52, seed:hash(id)})}<b>${esc(firstName(ps,id))}${c.isLead ? ` <span class="chip lead">LEAD</span>` : ""}</b><span class="cls">${esc(short(a.id))}${c.secondary ? " / " + esc(short(c.secondary)) : ""}</span><span class="ask"><em>Ask me about</em> ${esc(c.superpower || w.ask)}</span></button>`; }).join("");
+
+  // manual
+  const P = eo.person, pc = x.cc[P], pa = A[pc.primary], pw = WORK[pc.primary], low = lowDom(pc), top = topDom(pc);
+  const coverMe = ids.filter(id => id !== P).sort((p,q) => x.cc[q].stats[low] - x.cc[p].stats[low]).slice(0,2).filter(id => x.cc[id].stats[low] > pc.stats[low]);
+  const iHelp = ids.filter(id => id !== P && lowDom(x.cc[id]) === top && pc.stats[top] > x.cc[id].stats[top]).slice(0,4);
+  const askOfTeam = ch[P] && ch[P].signed && ch[P].ask;
+  const manual = `<div class="manual">
+    <div class="who-big">${charSVG(pc.type, pc.color, {size:150, seed:hash(P)})}<b>${esc(nm(ps,P))}</b><span class="muted" style="font-size:13px">${esc(pc.title || pa.name)}<br>${esc(pa.name)}${pc.secondary ? " / " + esc(short(pc.secondary)) : ""}</span>${pc.isLead ? `<span class="chip lead">TEAM LEAD</span>` : ""}</div>
+    <div class="mgrid">
+      <div class="mbox"><div class="eyebrow">Come to me for</div>${esc(pc.superpower || pw.ask)}</div>
+      <div class="mbox"><div class="eyebrow">How to work with me</div><ul>${pw.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div class="mbox"><div class="eyebrow">I'm at my best when</div>${pc.powerup ? esc(pc.powerup) : `<span class="muted">Not filled in yet.</span>`}</div>
+      <div class="mbox"><div class="eyebrow">What drains me</div>${esc(pc.kryptonite || pa.kryp)}</div>
+      <div class="mbox warn"><div class="eyebrow">Under pressure I can become ${esc(pc.stress || pa.stress)}</div>${esc(pc.stressDesc || pa.stressDesc)}. <b>How to help:</b> ${esc(pw.help)}</div>
+      <div class="mbox"><div class="eyebrow">From the team I need</div>${askOfTeam ? esc(askOfTeam) : `<span class="muted">Shows here once they sign the Team charter.</span>`}</div>
+      <div class="mbox"><div class="eyebrow">Who covers my blind spot (${DOMAINS[low].label})</div>${coverMe.length ? `<div class="chips">${coverMe.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">Nobody on the team is stronger here yet.</span>`}</div>
+      <div class="mbox"><div class="eyebrow">Who I can help (my ${DOMAINS[top].label} is their blind spot)</div>${iHelp.length ? `<div class="chips">${iHelp.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">No clear match yet.</span>`}</div>
+      ${pc.isLead ? `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How to support your lead</div>${esc(pw.tips[0])} ${esc(pw.help)} Your lead's weakest domain is ${DOMAINS[low].label}; offer help with ${DOM_ACT[low]}.</div>` : ""}
+    </div></div>`;
+
+  // pair
+  const ins = pairInsights(x, ps, eo.a, eo.b);
+  const pa2 = x.cc[eo.a], pb2 = x.cc[eo.b];
+  body.innerHTML = `
+    ${sampleOn ? `<div class="banner"><span>Showing ${Object.keys(SAMPLE).length} example players. Nothing here is saved.</span><button class="btn small" id="eSampleOff">Hide examples</button></div>` : ""}
+    <div class="panel csec" style="margin-bottom:16px"><div class="sec-n">01 · WHO TO ASK FOR WHAT</div><h3>Team directory</h3>
+      <p class="muted" style="font-size:13px">Tap anyone to see how to work with them.</p>
+      <div class="dir-grid">${dir}</div></div>
+    <div class="panel csec" style="margin-bottom:16px" id="eoManual"><div class="row" style="justify-content:space-between"><div><div class="sec-n">02 · GET TO KNOW A TEAMMATE</div><h3>How to work with ${esc(firstName(ps,P))}</h3></div>
+      <label class="eo-pick"><span class="muted" style="font-size:13px">Teammate</span><select id="eoPerson" aria-label="Teammate">${opt(P)}</select></label></div>
+      ${manual}</div>
+    <div class="panel csec"><div class="sec-n">03 · YOU AND THEM</div><h3>How two people fit together</h3>
+      <div class="eo-pick"><select id="eoA" aria-label="First person">${opt(eo.a)}</select><span class="muted">and</span><select id="eoB" aria-label="Second person">${opt(eo.b)}</select></div>
+      <div class="pair-head" aria-hidden="true">${charSVG(pa2.type, pa2.color, {size:84, seed:hash(eo.a)})}<span class="amp">&amp;</span>${charSVG(pb2.type, pb2.color, {size:84, seed:hash(eo.b)})}</div>
+      <div class="insights">${ins.map(([k,t,txt],i) => `<div class="ins" style="animation-delay:${i*60}ms"><span class="tag ${k}">${t}</span><div>${txt}</div></div>`).join("")}</div></div>`;
+  if ($("#eSampleOff")) $("#eSampleOff").onclick = () => { toggleSample(); renderEach(); };
+  body.querySelectorAll("[data-person]").forEach(b => b.onclick = () => { eo.person = b.dataset.person; if (eo.person !== eo.a) eo.b = eo.person; renderEach().then(() => { const m = $("#eoManual"); if (m) m.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"}); }); });
+  $("#eoPerson").onchange = e => { eo.person = e.target.value; renderEach(); };
+  $("#eoA").onchange = e => { eo.a = e.target.value; if (eo.b === eo.a) eo.b = ids.find(id => id !== eo.a); renderEach(); };
+  $("#eoB").onchange = e => { eo.b = e.target.value; if (eo.b === eo.a) eo.a = ids.find(id => id !== eo.b); renderEach(); };
 }
 
 /* ---------- TEAM CHARTER ---------- */
@@ -1770,6 +1933,8 @@ function charterText(){
   L.push(`Under pressure: ${x.sg[domSG[0]] === x.sg[domSG[1]] ? `we split. Some of us ${SG[domSG[0]].label.toLowerCase()}, some ${SG[domSG[1]].label.toLowerCase()}.` : we[domSG[0]]} ${x.sg[domSG[0]] === x.sg[domSG[1]] ? "" : SG[domSG[0]].fix}`.trim(), "");
   L.push("HOUSE RULES WE KEPT");
   if (rules.length) rules.forEach((r,i) => L.push(`${i+1}. ${r.text}`)); else L.push("(No rules kept yet.)");
+  L.push("", "WHO TO ASK FOR WHAT");
+  x.ids.forEach(id => { const c = x.cc[id], w = WORK[c.primary]; L.push(`- ${nmx(id)}: ${c.superpower || w.ask}. Work with me: ${w.tips[0]}`); });
   L.push("", "WHO TO CALL");
   const load = {};
   SITUATIONS.forEach(s => { const [l,p,c] = pickRoles(x, s, load); L.push(`- ${s.t}: ${[l && "leads " + nmx(l), p && "partners " + nmx(p), c && "checks " + nmx(c)].filter(Boolean).join(", ")}`); });
@@ -1795,7 +1960,7 @@ function buildGuide(){
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ["forge","deck","guess","battle","charter","guide"];
+const VIEWS = ["forge","deck","guess","battle","each","charter","guide"];
 function route(){
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "forge";
   VIEWS.forEach(x => { const s = $("#v-"+x); const was = s.hidden; s.hidden = x !== v; if (x === v && was){ s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } });
@@ -1804,6 +1969,7 @@ function route(){
   if (v === "guess"){ guess.deal = true; renderGuess(); }
   if (v === "battle") renderParty();
   if (v === "charter"){ charterAnim = true; renderCharter(); }
+  if (v === "each") renderEach();
 }
 window.addEventListener("hashchange", route);
 $("#sampleBtn").onclick = toggleSample;
@@ -1813,7 +1979,7 @@ function setStatus(text, ok){ $("#statusText").textContent = text; $("#dot").cla
 function rerenderLive(){
   $("#deckCount").textContent = Object.keys(cards).length;
   const v = location.hash.slice(1);
-  if (v === "deck") renderDeck(); else if (v === "guess") renderGuess(); else if (v === "battle") renderParty(); else if (v === "charter") renderCharter();
+  if (v === "deck") renderDeck(); else if (v === "guess") renderGuess(); else if (v === "battle") renderParty(); else if (v === "charter") renderCharter(); else if (v === "each") renderEach();
 }
 
 /* ---------- boot ---------- */

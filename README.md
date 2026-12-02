@@ -40,7 +40,7 @@ It's a static site (no build step) hosted on **Vercel**, with **Supabase** for t
 
 1. To clear the deck between sessions, open **Team deck → Reset all cards** and enter your organizer passphrase. It's remembered on that device afterwards.
 2. Send the link to your team. Each person takes the questionnaire, picks a character, types their name and saves.
-3. Play **Guess who** and **Boss battle**, then finish with the **Team charter**: vote on house rules and sign.
+3. Play **Guess who** and **Boss battle**, explore **Each other** (who to ask for what, how to work with each person, how any two people fit), then finish with the **Team charter**: vote on house rules and sign.
 
 ## How the data is protected
 
