@@ -2,11 +2,60 @@
 
 A team game for product managers. Everyone answers a 17-question questionnaire, gets a work-style archetype with stats and a stress mode, and picks an animated character. The shared team deck then powers Guess Who, boss-battle scenarios and a team charter: a team compass, a pressure forecast, a who-to-call playbook, voted house rules and signed promises.
 
-Live (private, share from the page's Share menu): https://claude.ai/artifact/URw6N913mtPRguZcKdEYDy
+It's a static site (no build step) hosted on **Vercel**, with **Supabase** for the shared team deck.
 
 ## Files
 
-- `index.html`: the whole game in one self-contained page. Opened directly in a browser it runs offline with drafts saved locally; the shared deck, voting and signing need the claude.ai artifact runtime.
+| File | What it is |
+|---|---|
+| `index.html` | The whole game. |
+| `supabase-adapter.js` | Connects the game to Supabase: anonymous sign-in, live updates, names, organizer sign-in. |
+| `config.js` | Your Supabase URL and anon key. Empty means offline mode. |
+| `supabase/schema.sql` | Database tables and security rules. Run once in Supabase. |
+
+## Setup
+
+### 1. Supabase
+
+1. Create a project at [supabase.com](https://supabase.com) (the free tier is plenty).
+2. **Turn on anonymous sign-ins:** Authentication → Sign In / Providers → **Allow anonymous sign-ins**. Players don't need emails or passwords; they just type their name.
+3. **Create the tables:** SQL Editor → New query → paste all of `supabase/schema.sql` → **Run**.
+4. **Set your organizer passphrase.** In a new SQL Editor query, run this with your own passphrase. Don't commit it anywhere; this repo is public.
+
+   ```sql
+   insert into public.app_secret (singleton, pass_hash)
+   values (true, extensions.crypt('YOUR-PASSPHRASE', extensions.gen_salt('bf')))
+   on conflict (singleton) do update set pass_hash = excluded.pass_hash;
+   ```
+
+5. Copy your **Project URL** and **anon public key** from Project Settings → API into `config.js`, then commit and push. The anon key is meant to be public; the row-level security rules in `schema.sql` protect the data.
+
+### 2. Vercel
+
+1. At [vercel.com](https://vercel.com), **Add New → Project** and import the `bertharo/teamgame` repo.
+2. Leave the framework preset as **Other** with no build command, and deploy.
+3. Every push to `main` redeploys automatically.
+
+### 3. Run a session
+
+1. Open the site and go to **Team deck → I'm the organizer**. Enter your passphrase to unlock **Reset all cards**.
+2. Send the link to your team. Each person takes the questionnaire, picks a character, types their name and saves.
+3. Play **Guess who** and **Boss battle**, then finish with the **Team charter**: vote on house rules and sign.
+
+## How the data is protected
+
+- Everyone gets an anonymous account tied to their browser. Each person can only create, change or delete their own card, votes and charter entry.
+- Only the organizer (whoever enters the passphrase) can delete other people's cards, through **Reset all cards**.
+- Anyone with the link can join and add a card, so share the link with your team only.
+- A player who clears their browser data gets a new identity. Their old card stays until they or the organizer remove it.
+
+## Local testing
+
+```bash
+python3 -m http.server 4567
+```
+
+Then open http://localhost:4567. With an empty `config.js` the game runs offline: cards stay in that browser, and **Preview with a sample team** shows the full deck, Guess Who and charter.
 
 ## Research behind it
 

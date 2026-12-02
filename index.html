@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Archetype Draft</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A team game for product managers: discover your work-style archetype, pick a character, and build a team charter together.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -24,7 +29,9 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+img{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden}
 .wrap{max-width:1180px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(28px,4vw,40px);font-weight:800}
@@ -396,6 +403,8 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
 }
 </style>
+</head>
+<body>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="flash" aria-hidden="true"></div>
@@ -492,6 +501,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
           </div>
         </div>
 
+        <label class="f" id="nameWrap" hidden style="max-width:360px">Your name <small>So the team knows whose card this is</small><input type="text" id="playerName" maxlength="60" placeholder="First name" autocomplete="given-name"></label>
         <div class="save-bar">
           <button class="btn primary" id="saveBtn">Save to team deck</button>
           <button class="btn ghost" data-reset-mine>Reset my card</button>
@@ -516,6 +526,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
         <button class="btn" id="sampleBtn">Preview with a sample team</button>
         <button class="btn ghost" data-reset-mine>Reset my card</button>
         <button class="btn ghost" id="resetDeckBtn" hidden>Reset all cards</button>
+        <button class="btn ghost" id="claimOwnerBtn" hidden>I'm the organizer</button>
       </div>
     </div>
     <div id="resetConfirm" role="status"></div>
@@ -594,6 +605,9 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
   </section>
 </div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-adapter.js"></script>
 <script>
 (() => {
 const DOMAINS = {
@@ -1164,7 +1178,12 @@ function setMsg(t, kind=""){ const m = $("#saveMsg"); m.textContent = t; m.class
 
 async function save(){
   if (!db) { setMsg("The team deck isn't connected in this view, so your card is only saved in this browser.", "err"); return; }
-  if (!myId) { setMsg("Sign in to claude.ai to add your card to the team deck.", "err"); return; }
+  if (!myId) { setMsg("Couldn't connect you to the team deck. Reload the page and try again.", "err"); return; }
+  if (user && user.setName){
+    const nmv = ($("#playerName").value || "").trim();
+    if (!nmv){ setMsg("Add your name so the team knows whose card this is.", "err"); $("#playerName").focus(); return; }
+    if (nmv !== myName){ try { await user.setName(nmv); myName = nmv; } catch { setMsg("Couldn't save your name. Try again.", "err"); return; } }
+  }
   const used = DKEYS.reduce((t,k) => t + draft.stats[k], 0);
   const btn = $("#saveBtn"); btn.disabled = true; setMsg("Saving…");
   const c = clean(draftCard());
@@ -1308,6 +1327,27 @@ function askResetMine(fromDeck){
   };
 }
 $("#resetDeckBtn").onclick = askResetDeck;
+/* ---------- self-hosted (Supabase) extras ---------- */
+let myName = "";
+async function setupHosted(){
+  try { const ps = await user.profiles([myId]); myName = (ps[myId] && ps[myId].name) || ""; } catch {}
+  $("#nameWrap").hidden = false; $("#playerName").value = myName;
+  $("#claimOwnerBtn").hidden = amOwner;
+}
+$("#claimOwnerBtn").onclick = () => {
+  const box = $("#resetConfirm");
+  box.innerHTML = `<div class="banner"><span><b>Organizer sign-in.</b> Enter the passphrase you set in Supabase. The organizer can reset all cards.</span>
+    <span class="row"><input type="password" id="ownerPass" autocomplete="off" placeholder="Passphrase" style="max-width:200px"><button class="btn primary small" id="ownerGo">Confirm</button><button class="btn ghost small" id="ownerNo">Cancel</button></span></div>`;
+  $("#ownerNo").onclick = () => box.innerHTML = "";
+  const go = async () => {
+    const b = $("#ownerGo"); b.disabled = true;
+    let ok = false; try { ok = await user.claimOwner($("#ownerPass").value); } catch {}
+    if (ok){ amOwner = true; renderResetCtl(); $("#claimOwnerBtn").hidden = true; box.innerHTML = `<div class="banner"><span>You're the organizer on this device. "Reset all cards" is now available.</span><button class="btn small ghost" id="ownerNo">Dismiss</button></div>`; $("#ownerNo").onclick = () => box.innerHTML = ""; renderDeck(); }
+    else { b.disabled = false; $("#ownerPass").value = ""; $("#ownerPass").placeholder = "Wrong passphrase"; $("#ownerPass").focus(); }
+  };
+  $("#ownerGo").onclick = go; $("#ownerPass").onkeydown = e => { if (e.key === "Enter") go(); };
+  $("#ownerPass").focus();
+};
 document.querySelectorAll("[data-reset-mine]").forEach(b => b.onclick = () => askResetMine(!!b.closest("#v-deck")));
 
 function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); }
@@ -1630,7 +1670,7 @@ async function renderCharter(){
   const all = signed.length === x.n;
   const signers = x.ids.map(id => { const c = x.cc[id], ok = ch[id] && ch[id].signed; return `<div class="signer${ok ? "" : " pending"}">${charSVG(c.type, c.color, {size:56, seed:hash(id)})}${ok ? `<span class="ok" aria-label="signed">✓</span>` : ""}<span>${esc(firstName(ps,id))}</span></div>`; }).join("");
   const promises = x.ids.filter(id => ch[id] && ch[id].signed && (ch[id].promise || ch[id].ask)).map(id => { const c = x.cc[id], p = ch[id]; return `<div class="promise"><div class="who">${charSVG(c.type, c.color, {size:32, seed:hash(id)})}${esc(nm(ps,id))}</div>${p.promise ? `<div><div class="eyebrow">I'll</div>${esc(p.promise)}</div>` : ""}${p.ask ? `<div><div class="eyebrow">I need</div>${esc(p.ask)}</div>` : ""}</div>`; }).join("");
-  const signForm = !db || !myId ? `<p class="muted" style="font-size:13px">Sign in to claude.ai to vote and sign.</p>`
+  const signForm = !db || !myId ? `<p class="muted" style="font-size:13px">Connect to the team deck to vote and sign. Reload the page if this persists.</p>`
     : !cards[myId] ? `<p class="muted" style="font-size:13px">Save your card first (Questionnaire tab) to vote and sign.</p>`
     : `<div class="sign-form">
         <label class="f">One thing I'll do for this team<input type="text" id="cPromise" maxlength="140" placeholder="I'll share rough drafts early" value="${esc(charterDraft.promise)}"></label>
@@ -1787,9 +1827,10 @@ window.__archetypeDraft = {QS, ARCH, TYPES, PAL, MAXPTS, scoreAnswers, ranked, a
   if (!C || !C.use){ setStatus("Team deck offline · drafts save in this browser", false); return; }
   [db, user] = await Promise.all([C.use("db"), C.use("user")]);
   if (user){ try { myId = await user.id(); amOwner = await user.isOwner(); } catch {} }
-  if (!db){ setStatus("Team deck unavailable here · sign in to claude.ai to join", false); return; }
-  if (!myId) setStatus("Viewing the deck · sign in to add your card", true);
+  if (!db){ setStatus("Team deck offline · drafts save in this browser", false); return; }
+  if (!myId) setStatus("Couldn't sign you in · reload to retry", false);
   renderResetCtl();
+  if (user && user.setName && myId) setupHosted();
   const timer = setTimeout(() => setStatus("Still reaching the team deck…", false), 10000);
   db.collection("cards").onSnapshot(snap => {
     cards = {}; snap.docs.forEach(d => { if (d.exists) cards[d.id] = clean(d.data()); });
@@ -1815,3 +1856,5 @@ window.__archetypeDraft = {QS, ARCH, TYPES, PAL, MAXPTS, scoreAnswers, ranked, a
 })();
 })();
 </script>
+</body>
+</html>
