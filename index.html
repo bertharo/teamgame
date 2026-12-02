@@ -417,6 +417,85 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
   .slot small{display:block}
 }
 
+/* ---------- team report (screen preview + print) ---------- */
+.rep-page{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 30px;margin:0 auto 18px;max-width:900px;display:flex;flex-direction:column;gap:14px}
+.rep-head{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px}
+.rep-h{font-size:24px}
+.rep-sub{font-size:16px;margin-top:6px}
+.rep-cover{min-height:560px;justify-content:center;gap:16px}
+.rep-title{font-family:var(--f-display);font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1}
+.rep-line{font-size:18px;color:var(--muted);max-width:56ch}
+.rep-lineup{display:flex;flex-wrap:wrap;gap:10px 14px;margin:8px 0}
+.rep-lineup div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:600;width:76px;text-align:center}
+.rep-lineup svg.ch{width:68px;height:68px}
+.rep-meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.rep-meta b{color:var(--ink)}
+.rep-note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.rep-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.rep-compass svg.compass{width:100%;height:auto}
+.rep-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rep-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rep-kpis div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.rep-kpis .eyebrow{font-size:9.5px}
+.rep-kpis b{font-family:var(--f-display);font-size:17px}
+.rep-kpis small{color:var(--muted);font-size:11.5px}
+.rep-bars{display:flex;flex-direction:column;gap:6px}
+.rep-bars > div{display:grid;grid-template-columns:84px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:12.5px}
+.rep-bars .bar{height:9px}
+.rep-bars output{font-family:var(--f-mono);font-size:11.5px;text-align:right}
+.rep-box{border-radius:10px;padding:10px 12px;background:var(--sunk);font-size:13px}
+.rep-box.warn{border-left:3px solid var(--danger)}
+.rep-rules{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.rep-rules li div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.rep-rules small{color:var(--muted);display:block}
+.rep-rules li.cut{opacity:.55}
+.rep-state{font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;color:var(--muted)}
+.rep-rules li.kept .rep-state{color:var(--ok)}
+.rep-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.rep-table th{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rep-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.rep-table small{color:var(--muted)}
+.rp-who{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.rp-who svg.ch{width:24px;height:24px}
+.rep-person{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.rep-card .tcard{max-width:300px;box-shadow:none}
+.rep-card .tcard:hover{transform:none}
+.rep-guide{display:flex;flex-direction:column;gap:10px;min-width:0}
+.rep-guide .manual{display:block}
+.rep-guide .mgrid{grid-template-columns:1fr 1fr}
+.rep-guide .mbox{font-size:12.5px;padding:8px 10px}
+.rep-promises{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rep-promise{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.rep-promise svg.ch{width:40px;height:40px}
+.rep-promise .eyebrow{font-size:9.5px}
+.rep-done{font-weight:600;color:var(--ok)}
+.rep-sources{margin:0;padding-left:18px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.rep-sources .muted{overflow-wrap:anywhere}
+@media (max-width:760px){ .rep-two,.rep-person,.rep-promises{grid-template-columns:minmax(0,1fr)} .rep-page{padding:20px 16px} .rep-table{display:block;overflow-x:auto} }
+
+@media print{
+  @page{size:auto;margin:12mm}
+  :root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+    --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#F1F2F6; --ink:#171A2C; --muted:#555A70; --line:#D4D8E3;
+    --accent:#2F35C9; --accent-ink:#FFFFFF; --strat:#0B8072; --exec:#B86A00; --infl:#C93A2F; --conn:#6D43B8; --ok:#0B8072; --danger:#C93A2F; color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  body{background:#fff!important}
+  .wrap{max-width:none;padding:0}
+  header.top,nav.tabs,#fx,#flash,.rep-toolbar,body > .wrap > section:not(#v-report){display:none!important}
+  #v-report{display:block!important}
+  .rep-page{border:0;border-radius:0;padding:0;margin:0;max-width:none;break-after:page;page-break-after:always}
+  .rep-page:last-child{break-after:auto;page-break-after:auto}
+  .rep-cover{min-height:auto;padding-top:30mm}
+  .rep-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8mm}
+  .rep-promises{grid-template-columns:1fr 1fr}
+  .rep-person{grid-template-columns:62mm minmax(0,1fr);gap:8mm}
+  .rep-guide .mgrid{grid-template-columns:1fr 1fr}
+  .rep-card .tcard{max-width:62mm;font-size:12px}
+  .rep-table tr,.rep-rules li,.rep-promise,.mbox,.tcard{break-inside:avoid}
+  .rep-table{display:table}
+  a{color:inherit;text-decoration:none}
+}
+
 /* ---------- fx ---------- */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(circle at 50% 40%,transparent 30%,color-mix(in srgb,var(--danger) 45%,transparent));opacity:0}
@@ -631,11 +710,21 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
       <div><h2>Team charter</h2><p>The final round. Everyone's cards come together into one picture of the team: our shape, how we behave under pressure, who leads what, and the house rules we agree to. Vote on the rules, then sign.</p></div>
       <div class="row">
         <button class="btn" id="assembleBtn">Assemble the team</button>
-        <button class="btn primary" id="copyCharter">Copy the charter</button>
+        <button class="btn" id="copyCharter">Copy the charter</button>
+        <button class="btn primary" id="exportPdf">Download team PDF</button>
       </div>
     </div>
     <div id="copyMsg" class="msg" role="status" style="margin:-6px 0 12px"></div>
     <div id="charterBody"></div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="v-report" hidden>
+    <div class="sec-h rep-toolbar">
+      <div><h2>Team report</h2><p>Everything from this session in one document: overview, house rules, playbook, a page for each person and your promises. Click <b>Download PDF</b>, then choose <b>Save as PDF</b> in the print window.</p><p class="muted" id="reportTip" style="font-size:13px"><span id="reportCount"></span></p></div>
+      <div class="row"><a class="btn ghost" href="#charter">Back</a><button class="btn primary" id="printReport">Download PDF</button></div>
+    </div>
+    <div id="reportBody"></div>
   </section>
 
   <!-- GUIDE -->
@@ -1014,7 +1103,7 @@ let sampleOn = false;
 let guess = {order:[], i:0, revealed:false, deal:true};
 let battle = {boss:Math.floor(Math.random()*BOSSES.length), stressed:false, party:new Set(), tokens:{}, buff:0, secs:600, running:false, iv:null, drop:true};
 let dealDeck = true;
-const renderTok = {deck:0, guess:0, party:0, charter:0, each:0};
+const renderTok = {deck:0, guess:0, party:0, charter:0, each:0, report:0};
 
 const allCards = () => sampleOn ? {...SAMPLE, ...cards} : cards;
 async function names(ids){
@@ -1471,7 +1560,7 @@ async function setupHosted(){
 }
 document.querySelectorAll("[data-reset-mine]").forEach(b => b.onclick = () => askResetMine(!!b.closest("#v-deck")));
 
-function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); if (location.hash === "#each") renderEach(); }
+function toggleSample(){ sampleOn = !sampleOn; dealDeck = true; charterAnim = true; charterCelebrated = false; guess = {order:[], i:0, revealed:false, deal:true}; renderDeck(); renderParty(); if (location.hash === "#charter") renderCharter(); if (location.hash === "#each") renderEach(); if (location.hash === "#report") renderReport(); }
 
 /* ---------- GUESS WHO ---------- */
 function shuffle(){
@@ -1654,6 +1743,30 @@ function pairInsights(x, ps, a, b){
   out.push(["q","COFFEE CHAT", `Ask each other: “${STARTERS[fnv([a,b].sort().join("|")) % STARTERS.length]}”`]);
   return out;
 }
+/* One person's "how to work with me" guide, shared by the Each other tab and the PDF report. */
+function personGuide(x, ps, P, ch){
+  const pc = x.cc[P], pa = A[pc.primary], pw = WORK[pc.primary], low = lowDom(pc), top = topDom(pc);
+  const coverMe = x.ids.filter(id => id !== P).sort((p,q) => x.cc[q].stats[low] - x.cc[p].stats[low]).slice(0,2).filter(id => x.cc[id].stats[low] > pc.stats[low]);
+  const iHelp = x.ids.filter(id => id !== P && lowDom(x.cc[id]) === top && pc.stats[top] > x.cc[id].stats[top]).slice(0,4);
+  const askOfTeam = ch[P] && ch[P].signed && ch[P].ask;
+  return `<div class="manual">
+    <div class="who-big">${charSVG(pc.type, pc.color, {size:150, seed:hash(P)})}<b>${esc(nm(ps,P))}</b><span class="muted" style="font-size:13px">${esc(pc.title || pa.name)}<br>${esc(pa.name)}${pc.secondary ? " / " + esc(short(pc.secondary)) : ""}</span>${pc.isLead ? `<span class="chip lead">TEAM LEAD</span>` : ""}</div>
+    <div class="mgrid">
+      <div class="mbox"><div class="eyebrow">Come to me for</div>${esc(pc.superpower || pw.ask)}</div>
+      <div class="mbox"><div class="eyebrow">How to work with me</div><ul>${pw.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+      <div class="mbox"><div class="eyebrow">I'm at my best when</div>${pc.powerup ? esc(pc.powerup) : `<span class="muted">Not filled in yet.</span>`}</div>
+      <div class="mbox"><div class="eyebrow">What drains me</div>${esc(pc.kryptonite || pa.kryp)}</div>
+      <div class="mbox warn"><div class="eyebrow">Under pressure I can become ${esc(pc.stress || pa.stress)}</div>${esc(pc.stressDesc || pa.stressDesc)}. <b>How to help:</b> ${esc(WORK[pc.stressArch || pc.primary].help)}</div>
+      <div class="mbox"><div class="eyebrow">From the team I need</div>${askOfTeam ? esc(askOfTeam) : `<span class="muted">Shows here once they sign the Team charter.</span>`}</div>
+      <div class="mbox"><div class="eyebrow">Who covers my blind spot (${DOMAINS[low].label})</div>${coverMe.length ? `<div class="chips">${coverMe.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">Nobody on the team is stronger here yet.</span>`}</div>
+      <div class="mbox"><div class="eyebrow">Who I can help (my ${DOMAINS[top].label} is their blind spot)</div>${iHelp.length ? `<div class="chips">${iHelp.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">No clear match yet.</span>`}</div>
+      ${(() => { const pt = peerTally(P), pTop = Object.keys(pt.t).sort((a,b) => pt.t[b] - pt.t[a])[0];
+        return `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How I see myself vs. how the team sees me</div>${pt.n
+          ? `I score highest on <b>${DOMAINS[top].label}</b>. Teammates most often see <b>${DOMAINS[pTop].label}</b> (${pt.t[pTop]} of ${pt.n} picks). ${pTop === top ? "Self and team agree." : "Worth asking what they see; research finds others often read visible strengths more accurately than we do."}`
+          : `I score highest on <b>${DOMAINS[top].label}</b>. Teammates can add what they see during <a href="#guess">Guess who</a>.`}</div>`; })()}
+      ${pc.isLead ? `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How to support your lead</div>${esc(pw.tips[0])} ${esc(pw.help)} Your lead's weakest domain is ${DOMAINS[low].label}; offer help with ${DOM_ACT[low]}.</div>` : ""}
+    </div></div>`;
+}
 async function renderEach(){
   const body = $("#eachBody"), C = allCards(), n = Object.keys(C).length;
   if (n < 2){
@@ -1676,27 +1789,7 @@ async function renderEach(){
     return `<button type="button" class="dir" data-person="${esc(id)}" style="animation-delay:${i*40}ms">${charSVG(c.type, c.color, {size:52, seed:hash(id)})}<b>${esc(firstName(ps,id))}${c.isLead ? ` <span class="chip lead">LEAD</span>` : ""}</b><span class="cls">${esc(short(a.id))}${c.secondary ? " / " + esc(short(c.secondary)) : ""}</span><span class="ask"><em>Ask me about</em> ${esc(c.superpower || w.ask)}</span></button>`; }).join("");
 
   // manual
-  const P = eo.person, pc = x.cc[P], pa = A[pc.primary], pw = WORK[pc.primary], low = lowDom(pc), top = topDom(pc);
-  const coverMe = ids.filter(id => id !== P).sort((p,q) => x.cc[q].stats[low] - x.cc[p].stats[low]).slice(0,2).filter(id => x.cc[id].stats[low] > pc.stats[low]);
-  const iHelp = ids.filter(id => id !== P && lowDom(x.cc[id]) === top && pc.stats[top] > x.cc[id].stats[top]).slice(0,4);
-  const askOfTeam = ch[P] && ch[P].signed && ch[P].ask;
-  const manual = `<div class="manual">
-    <div class="who-big">${charSVG(pc.type, pc.color, {size:150, seed:hash(P)})}<b>${esc(nm(ps,P))}</b><span class="muted" style="font-size:13px">${esc(pc.title || pa.name)}<br>${esc(pa.name)}${pc.secondary ? " / " + esc(short(pc.secondary)) : ""}</span>${pc.isLead ? `<span class="chip lead">TEAM LEAD</span>` : ""}</div>
-    <div class="mgrid">
-      <div class="mbox"><div class="eyebrow">Come to me for</div>${esc(pc.superpower || pw.ask)}</div>
-      <div class="mbox"><div class="eyebrow">How to work with me</div><ul>${pw.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-      <div class="mbox"><div class="eyebrow">I'm at my best when</div>${pc.powerup ? esc(pc.powerup) : `<span class="muted">Not filled in yet.</span>`}</div>
-      <div class="mbox"><div class="eyebrow">What drains me</div>${esc(pc.kryptonite || pa.kryp)}</div>
-      <div class="mbox warn"><div class="eyebrow">Under pressure I can become ${esc(pc.stress || pa.stress)}</div>${esc(pc.stressDesc || pa.stressDesc)}. <b>How to help:</b> ${esc(WORK[pc.stressArch || pc.primary].help)}</div>
-      <div class="mbox"><div class="eyebrow">From the team I need</div>${askOfTeam ? esc(askOfTeam) : `<span class="muted">Shows here once they sign the Team charter.</span>`}</div>
-      <div class="mbox"><div class="eyebrow">Who covers my blind spot (${DOMAINS[low].label})</div>${coverMe.length ? `<div class="chips">${coverMe.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">Nobody on the team is stronger here yet.</span>`}</div>
-      <div class="mbox"><div class="eyebrow">Who I can help (my ${DOMAINS[top].label} is their blind spot)</div>${iHelp.length ? `<div class="chips">${iHelp.map(id => pchip(x, ps, id)).join("")}</div>` : `<span class="muted">No clear match yet.</span>`}</div>
-      ${(() => { const pt = peerTally(P), pTop = Object.keys(pt.t).sort((a,b) => pt.t[b] - pt.t[a])[0];
-        return `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How I see myself vs. how the team sees me</div>${pt.n
-          ? `I score highest on <b>${DOMAINS[top].label}</b>. Teammates most often see <b>${DOMAINS[pTop].label}</b> (${pt.t[pTop]} of ${pt.n} picks). ${pTop === top ? "Self and team agree." : "Worth asking what they see; research finds others often read visible strengths more accurately than we do."}`
-          : `I score highest on <b>${DOMAINS[top].label}</b>. Teammates can add what they see during <a href="#guess">Guess who</a>.`}</div>`; })()}
-      ${pc.isLead ? `<div class="mbox" style="grid-column:1 / -1"><div class="eyebrow">How to support your lead</div>${esc(pw.tips[0])} ${esc(pw.help)} Your lead's weakest domain is ${DOMAINS[low].label}; offer help with ${DOM_ACT[low]}.</div>` : ""}
-    </div></div>`;
+  const P = eo.person, manual = personGuide(x, ps, P, ch);
 
   // pair
   const ins = pairInsights(x, ps, eo.a, eo.b);
@@ -1937,7 +2030,7 @@ async function renderCharter(){
   const signed = x.ids.filter(id => ch[id] && ch[id].signed);
   const all = signed.length === x.n;
   const signers = x.ids.map(id => { const c = x.cc[id], ok = ch[id] && ch[id].signed; return `<div class="signer${ok ? "" : " pending"}">${charSVG(c.type, c.color, {size:56, seed:hash(id)})}${ok ? `<span class="ok" aria-label="signed">✓</span>` : ""}<span>${esc(firstName(ps,id))}</span></div>`; }).join("");
-  const promises = x.ids.filter(id => ch[id] && ch[id].signed && (ch[id].promise || ch[id].ask)).map(id => { const c = x.cc[id], p = ch[id]; return `<div class="promise"><div class="who">${charSVG(c.type, c.color, {size:32, seed:hash(id)})}${esc(nm(ps,id))}</div>${p.promise ? `<div><div class="eyebrow">I'll</div>${esc(p.promise)}</div>` : ""}${p.ask ? `<div><div class="eyebrow">I need</div>${esc(p.ask)}</div>` : ""}</div>`; }).join("");
+  const promises = x.ids.filter(id => ch[id] && ch[id].signed && (ch[id].promise || ch[id].ask)).map(id => { const c = x.cc[id], p = ch[id]; return `<div class="promise"><div class="who">${charSVG(c.type, c.color, {size:32, seed:hash(id)})}${esc(nm(ps,id))}</div>${p.promise ? `<div><div class="eyebrow">Promise</div>${esc(p.promise)}</div>` : ""}${p.ask ? `<div><div class="eyebrow">Needs from the team</div>${esc(p.ask)}</div>` : ""}</div>`; }).join("");
   const signForm = !db || !myId ? `<p class="muted" style="font-size:13px">Connect to the team deck to vote and sign. Reload the page if this persists.</p>`
     : !cards[myId] ? `<p class="muted" style="font-size:13px">Save your card first (Questionnaire tab) to vote and sign.</p>`
     : `<div class="sign-form">
@@ -2057,6 +2150,97 @@ $("#copyCharter").onclick = async () => {
   catch { m.innerHTML = ""; const ta = document.createElement("textarea"); ta.value = txt; ta.rows = 10; ta.readOnly = true; ta.style.marginTop = "8px"; m.textContent = "Your browser blocked copying. Select the text below and copy it."; m.className = "msg"; m.appendChild(ta); ta.select(); }
 };
 
+/* ---------- TEAM REPORT (print / Save as PDF) ---------- */
+let reportAutoPrint = false;
+function pressureForecast(x){
+  const domSG = Object.keys(x.sg).sort((a,b) => x.sg[b] - x.sg[a]), mixed = x.sg[domSG[0]] === x.sg[domSG[1]];
+  return {domSG, mixed, fc: mixed ? {head:"Under pressure, this team splits.", body:`Some of us ${SG[domSG[0]].label.toLowerCase()} and some ${SG[domSG[1]].label.toLowerCase()}. Watch for the loud and the quiet talking past each other.`, fix:""} : SG[domSG[0]]};
+}
+async function renderReport(){
+  const body = $("#reportBody"), C = allCards(), n = Object.keys(C).length;
+  if (n < 2){
+    body.innerHTML = `<div class="empty-state"><h3>The report needs at least two cards</h3><p>Once your team has saved their cards, this builds a PDF with the team overview, house rules, playbook, a page for each person and your signed promises.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#forge">Take the questionnaire</a><button class="btn" id="rSample">Preview with the sample team</button></div></div>`;
+    $("#rSample").onclick = () => { toggleSample(); renderReport(); };
+    return;
+  }
+  const tok = ++renderTok.report;
+  const ps = await names(Object.keys(C));
+  if (tok !== renderTok.report) return;
+  const x = teamCtx(C, ps), t = teamIdentity(x), ch = allCharters(), rules = teamRules(x);
+  const date = new Date().toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"});
+  const {domSG, mixed, fc} = pressureForecast(x);
+  const signed = x.ids.filter(id => ch[id] && ch[id].signed);
+  const tallies = rules.map(r => ({r, tl: tallyRule(r.id, x.ids)}));
+  const keptN = tallies.filter(o => o.tl.state === "kept").length;
+  const load = {}, plays = SITUATIONS.map(s => [s, pickRoles(x, s, load)]);
+  const who = id => id ? `<span class="rp-who">${charSVG(x.cc[id].type, x.cc[id].color, {size:26, seed:hash(id)})}${esc(firstName(ps,id))}</span>` : `<span class="muted">n/a</span>`;
+  const page = (num, title, inner, cls="") => `<section class="rep-page ${cls}"><div class="rep-head"><span>${esc(t.name)} · Team report</span><span>${num}</span></div>${title ? `<h2 class="rep-h">${title}</h2>` : ""}${inner}</section>`;
+  let pn = 1; const P = () => pn++;
+
+  const cover = `<section class="rep-page rep-cover">
+    <div class="eyebrow">Archetype Draft · Team report</div>
+    <div class="rep-title">${esc(t.name)}</div>
+    <p class="rep-line">${esc(t.line)}${t.sub ? ` Built ${esc(t.sub)}.` : ""}</p>
+    <div class="rep-lineup">${x.ids.map(id => `<div>${charSVG(x.cc[id].type, x.cc[id].color, {size:72, seed:hash(id)})}<span>${esc(firstName(ps,id))}</span></div>`).join("")}</div>
+    <div class="rep-meta"><span><b>${x.n}</b> players</span><span><b>${keptN}</b> house rules kept</span><span><b>${signed.length} / ${x.n}</b> signed the charter</span><span>${esc(date)}</span></div>
+    ${sampleOn ? `<p class="muted" style="margin-top:10px">Includes example players from the sample team.</p>` : ""}
+    <p class="rep-note">A conversation tool, not an assessment. Revisit in six months: people and teams change.</p>
+  </section>`; P();
+
+  const overview = page(P(), "Our team at a glance", `
+    <div class="rep-two">
+      <div class="rep-compass">${compassSVG(x, ps, false)}</div>
+      <div class="rep-col">
+        <div class="rep-kpis">
+          <div><span class="eyebrow">Strongest domain</span><b style="color:${DOMAINS[x.high].color}">${DOMAINS[x.high].label}</b><small>avg ${x.avg[x.high].toFixed(1)} / 10</small></div>
+          <div><span class="eyebrow">Blind spot</span><b style="color:var(--danger)">${DOMAINS[x.low].label}</b><small>avg ${x.avg[x.low].toFixed(1)} / 10</small></div>
+          <div><span class="eyebrow">Under pressure we</span><b>${mixed ? "Split" : SG[domSG[0]].label}</b><small>${x.sg[domSG[0]]} of ${x.n} players</small></div>
+          <div><span class="eyebrow">Charter</span><b>${signed.length} / ${x.n} signed</b><small>${keptN} of ${rules.length} rules kept</small></div>
+        </div>
+        <div class="rep-bars">${DKEYS.map(k => `<div><span>${DOMAINS[k].label}</span><div class="bar"><i style="width:${x.avg[k]*10}%;background:${DOMAINS[k].color}"></i></div><output>${x.avg[k].toFixed(1)}</output></div>`).join("")}</div>
+        <div class="rep-box warn"><b>${esc(fc.head)}</b> ${esc(fc.body)}${fc.fix ? ` <i>Our counter-move: ${esc(fc.fix)}</i>` : ""}</div>
+        ${x.leads.length ? `<div class="rep-box"><b>What this team needs from its lead.</b> ${LEAD_ADVICE[x.low]}</div>` : ""}
+      </div>
+    </div>`);
+
+  const rulesPage = page(P(), "How we work: house rules and who to call", `
+    <h3 class="rep-sub">House rules</h3>
+    <ol class="rep-rules">${tallies.map(({r, tl}) => `<li class="${tl.state}"><div><b>${esc(r.text)}</b><span class="rep-state">${tl.state === "kept" ? "KEPT" : tl.state === "cut" ? "CUT" : "NOT DECIDED"} · ${tl.keep} keep, ${tl.cut} cut</span></div><small>${esc(r.why(x))}</small></li>`).join("")}</ol>
+    <h3 class="rep-sub">Who to call</h3>
+    <table class="rep-table"><thead><tr><th>Situation</th><th>Leads</th><th>Partners</th><th>Checks</th></tr></thead><tbody>
+      ${plays.map(([s,[l,p,c]]) => `<tr><td><b>${esc(s.t)}</b><br><small>${esc(s.d)}</small></td><td>${who(l)}</td><td>${who(p)}</td><td>${who(c)}</td></tr>`).join("")}
+    </tbody></table>`);
+
+  const dirPage = page(P(), "Who to ask for what", `
+    <table class="rep-table rep-dir"><thead><tr><th>Person</th><th>Class</th><th>Come to me for</th><th>How to work with me</th></tr></thead><tbody>
+      ${x.ids.map(id => { const c = x.cc[id], a = A[c.primary], w = WORK[c.primary]; return `<tr><td>${who(id)}${c.isLead ? ` <span class="chip lead">LEAD</span>` : ""}</td><td>${esc(c.title || a.name)}<br><small>${esc(short(a.id))}${c.secondary ? " / " + esc(short(c.secondary)) : ""}</small></td><td>${esc(c.superpower || w.ask)}</td><td>${esc(w.tips[0])}</td></tr>`; }).join("")}
+    </tbody></table>`);
+
+  const people = x.ids.map(id => page(P(), "", `<div class="rep-person">
+      <div class="rep-card">${cardHTML(C[id], {name: nm(ps,id), seed: hash(id)})}</div>
+      <div class="rep-guide"><h2 class="rep-h">How to work with ${esc(firstName(ps,id))}</h2>${personGuide(x, ps, id, ch).replace(/<div class="who-big">[\s\S]*?<\/div>\s*<div class="mgrid">/, '<div class="mgrid">')}</div>
+    </div>`, "rep-person-page")).join("");
+
+  const promises = signed.length ? signed.map(id => { const c = x.cc[id], p = ch[id]; return `<div class="rep-promise">${charSVG(c.type, c.color, {size:40, seed:hash(id)})}<div><b>${esc(nm(ps,id))}</b>${p.promise ? `<div><span class="eyebrow">Promise</span> ${esc(p.promise)}</div>` : ""}${p.ask ? `<div><span class="eyebrow">Needs</span> ${esc(p.ask)}</div>` : ""}</div></div>`; }).join("") : `<p class="muted">Nobody has signed yet. Sign in the Team charter tab, then export again.</p>`;
+  const unsigned = x.ids.filter(id => !(ch[id] && ch[id].signed));
+  const promisePage = page(P(), "Our promises", `<div class="rep-promises">${promises}</div>
+    ${unsigned.length ? `<p class="muted" style="margin-top:10px">Not signed yet: ${unsigned.map(id => esc(firstName(ps,id))).join(", ")}.</p>` : `<p class="rep-done">Signed by all ${x.n} players on ${esc(date)}.</p>`}`);
+
+  const method = page(P(), "How this was made", `
+    <p>Each person answered two rounds. Round 1 (17 work situations) decided their class. Round 2 (the 20-item Mini-IPIP, a public-domain Big Five measure) measured their four stats: Strategize = openness/intellect, Execute = conscientiousness, Influence = extraversion, Connect = agreeableness. Close calls are labelled as a blend. Stress modes come from each person's own pressure answers; teammates' strength picks come from Guess who.</p>
+    <p class="muted">Use this as a shared language for conversations, not to judge or staff people. The 12 classes are a vocabulary, and the domain names are game labels.</p>
+    <h3 class="rep-sub">Sources</h3>
+    <ul class="rep-sources">${RESEARCH.map(r => `<li><b>${esc(r.h)}.</b> ${esc(r.s)}${r.u ? ` <span class="muted">${esc(r.u)}</span>` : ""}</li>`).join("")}</ul>`);
+
+  body.innerHTML = cover + overview + rulesPage + dirPage + people + promisePage + method;
+  $("#reportCount").textContent = `${pn - 1} pages · ${x.n} players`;
+  if (reportAutoPrint){ reportAutoPrint = false; setTimeout(printReport, 600); }
+}
+function printReport(){
+  try { window.print(); } catch { $("#reportTip").textContent = "Your browser blocked printing. Use your browser's Print command (Cmd+P or Ctrl+P) and choose Save as PDF."; }
+}
+function exportPDF(){ reportAutoPrint = true; if (location.hash === "#report") renderReport(); else location.hash = "#report"; }
+
 /* ---------- GUIDE ---------- */
 function buildGuide(){
   $("#guideTable").innerHTML = `<thead><tr><th>Character</th><th>Class</th><th>Domain</th><th>Superpower</th><th>Kryptonite</th><th>Stress mode</th><th>Research root</th></tr></thead><tbody>${ARCH.map((a,i) => `<tr style="--d:${DOMAINS[a.domain].color}"><td class="av">${charSVG(defType(a.id), defColor(a.id), {size:44, seed:i*3})}</td><td class="nm">${esc(a.name)}</td><td>${DOMAINS[a.domain].label}</td><td>${esc(a.power)}</td><td>${esc(a.kryp)}</td><td><b>${esc(a.stress)}</b>: ${esc(a.stressDesc)}</td><td class="muted">${esc(a.root)}</td></tr>`).join("")}
@@ -2065,7 +2249,7 @@ function buildGuide(){
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ["forge","deck","guess","battle","each","charter","guide"];
+const VIEWS = ["forge","deck","guess","battle","each","charter","guide","report"];
 function route(){
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "forge";
   VIEWS.forEach(x => { const s = $("#v-"+x); const was = s.hidden; s.hidden = x !== v; if (x === v && was){ s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter"); } });
@@ -2075,9 +2259,12 @@ function route(){
   if (v === "battle") renderParty();
   if (v === "charter"){ charterAnim = true; renderCharter(); }
   if (v === "each") renderEach();
+  if (v === "report") renderReport();
 }
 window.addEventListener("hashchange", route);
 $("#sampleBtn").onclick = toggleSample;
+$("#exportPdf").onclick = exportPDF;
+$("#printReport").onclick = printReport;
 $("#shuffleBtn").onclick = shuffle;
 
 function setStatus(text, ok){ $("#statusText").textContent = text; $("#dot").className = "dot" + (ok ? " live" : ""); }
