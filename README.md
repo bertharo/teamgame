@@ -58,6 +58,16 @@ python3 -m http.server 4567
 
 Then open http://localhost:4567. With an empty `config.js` the game runs offline: cards stay in that browser, and **Preview with a sample team** shows the full deck, Guess Who and charter.
 
+## Team spaces
+
+Every team gets a private space with its own invite link and organizer key. Players only ever see teams they've joined.
+
+- **Set up:** run `supabase/teams.sql` once (it adds new tables and leaves the original ones alone). To bring the original single-team deck across, run `supabase/migrate-team1.sql` once; it copies the data into "Our PM team" and prints its join code. Existing players keep their identity and land in that team automatically.
+- **Create a team:** on the start screen (or Switch or join team), enter a name, a question pack and the site's creator passphrase (the organizer passphrase stored in `app_secret`). You get an invite link to share and a one-time organizer key.
+- **Join a team:** open the invite link (`/?team=CODE`) or paste it on the start screen.
+- **Organizer:** Reset all cards asks for that team's organizer key and only affects that team.
+- **Packs:** Product management is available; Go-to-market and Nursing are coming.
+
 ## How the scoring works
 
 - **Class (Round 1):** situational-judgment answers, blended 75/25 with trait fit from Round 2. Results are labelled *clear*, *leaning* or *blend*; the cutoffs were calibrated by simulation so "clear" results recovered the intended class about 99% of the time.

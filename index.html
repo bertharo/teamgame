@@ -417,6 +417,21 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
   .slot small{display:block}
 }
 
+/* ---------- team spaces ---------- */
+.teambar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;margin:-6px 0 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px}
+.teambar .tn{font-family:var(--f-display);font-weight:800;font-size:16px}
+.teambar .grow{flex:1 1 auto}
+.start{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.start-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.start .panel h3{font-size:19px}
+.start label.f input,.start label.f select{font-size:15px}
+.keybox{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--sunk);font-size:13.5px}
+.keybox code{font-family:var(--f-mono);font-size:14px;font-weight:700;overflow-wrap:anywhere;user-select:all}
+.myteams{display:flex;flex-direction:column;gap:8px}
+.myteam{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+@media (max-width:760px){ .start-grid{grid-template-columns:minmax(0,1fr)} }
+@media print{ .teambar{display:none!important} }
+
 /* ---------- team report (screen preview + print) ---------- */
 .rep-page{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px 30px;margin:0 auto 18px;max-width:900px;display:flex;flex-direction:column;gap:14px}
 .rep-head{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -533,6 +548,8 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting to the team deck…</span></div>
   </header>
+
+  <div class="teambar" id="teamBar" hidden></div>
 
   <nav class="tabs" aria-label="Game rounds">
     <a href="#forge">Questionnaire</a>
@@ -716,6 +733,11 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
     </div>
     <div id="copyMsg" class="msg" role="status" style="margin:-6px 0 12px"></div>
     <div id="charterBody"></div>
+  </section>
+
+  <!-- START (join / create a team) -->
+  <section id="v-start" hidden>
+    <div class="start" id="startBody"></div>
   </section>
 
   <!-- REPORT -->
@@ -1539,18 +1561,97 @@ function askResetMine(fromDeck){
 $("#resetDeckBtn").onclick = () => {
   if (amOwner || !(user && user.claimOwner)) return askResetDeck();
   const box = $("#resetConfirm");
-  box.innerHTML = `<div class="banner"><span><b>Organizer passphrase needed.</b> Only the organizer can reset everyone's cards. Enter the passphrase you set in Supabase.</span>
-    <span class="row"><input type="password" id="ownerPass" autocomplete="off" placeholder="Passphrase" style="max-width:200px" aria-label="Organizer passphrase"><button class="btn primary small" id="ownerGo">Continue</button><button class="btn ghost small" id="ownerNo">Cancel</button></span></div>`;
+  box.innerHTML = `<div class="banner"><span><b>Organizer key needed.</b> Only this team's organizer can reset everyone's cards. Enter the organizer key you got when the team was created.</span>
+    <span class="row"><input type="password" id="ownerPass" autocomplete="off" placeholder="Organizer key" style="max-width:200px" aria-label="Organizer key"><button class="btn primary small" id="ownerGo">Continue</button><button class="btn ghost small" id="ownerNo">Cancel</button></span></div>`;
   $("#ownerNo").onclick = () => box.innerHTML = "";
   const go = async () => {
     const b = $("#ownerGo"); b.disabled = true;
     let ok = false; try { ok = await user.claimOwner($("#ownerPass").value); } catch {}
     if (ok){ amOwner = true; askResetDeck(); }
-    else { b.disabled = false; $("#ownerPass").value = ""; $("#ownerPass").placeholder = "Wrong passphrase"; $("#ownerPass").focus(); }
+    else { b.disabled = false; $("#ownerPass").value = ""; $("#ownerPass").placeholder = (user && user.claimOwner && curTeam) ? "Wrong key" : "Wrong passphrase"; $("#ownerPass").focus(); }
   };
   $("#ownerGo").onclick = go; $("#ownerPass").onkeydown = e => { if (e.key === "Enter") go(); };
   $("#ownerPass").focus();
 };
+/* ---------- team spaces (hosted) ---------- */
+let teamsApi = null, curTeam = null;
+const teamTag = () => curTeam ? curTeam.id + ":" : "";
+const PACKS = {pm:{name:"Product management", ready:true}, gtm:{name:"Go-to-market (sales, marketing, CS)", ready:false}, nursing:{name:"Nursing and clinical teams", ready:false}};
+function copyText(txt, btn){
+  const done = ok => { if (!btn) return; const o = btn.textContent; btn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(() => btn.textContent = o, 1600); };
+  try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch { done(false); }
+}
+function renderTeamBar(){
+  const b = $("#teamBar"); if (!curTeam){ b.hidden = true; return; }
+  b.hidden = false;
+  b.innerHTML = `<span class="eyebrow">Team</span><span class="tn">${esc(curTeam.name)}</span><span class="chip">${esc((PACKS[curTeam.pack] || PACKS.pm).name.split(" (")[0])}</span>${curTeam.role === "organizer" ? `<span class="chip lead">ORGANIZER</span>` : ""}<span class="grow"></span>
+    <button class="btn small" id="tbInvite">Copy invite link</button><button class="btn small ghost" id="tbSwitch">Switch or join team</button>`;
+  const je = teamsApi && teamsApi.joinError ? teamsApi.joinError() : "";
+  if (je) b.insertAdjacentHTML("afterbegin", `<div class="flag" style="flex-basis:100%;border:1px solid var(--danger)"><b>${esc(je)}</b> You're still in ${esc(curTeam.name)}.</div>`);
+  $("#tbInvite").onclick = e => copyText(curTeam.inviteUrl, e.currentTarget);
+  $("#tbSwitch").onclick = () => showStart(true);
+}
+function showStart(fromTeam){
+  ["#teamBar","nav.tabs"].forEach(sel => { const el = $(sel); if (el) el.hidden = true; });
+  document.querySelectorAll(".wrap > section").forEach(sec => sec.hidden = sec.id !== "v-start");
+  setStatus(fromTeam && curTeam ? `In ${curTeam.name}` : "Join or create a team to start", !!curTeam);
+  renderStart(fromTeam);
+}
+async function renderStart(fromTeam){
+  const body = $("#startBody"), err = teamsApi && teamsApi.joinError ? teamsApi.joinError() : "";
+  let mine = []; try { mine = await teamsApi.list(); } catch {}
+  body.innerHTML = `
+    <div class="quiz-intro"><div class="lineup" aria-hidden="true">${["explorer","bear","robot","unicorn","owl","penguin"].map((t,i) => `<div style="animation-delay:${i*60}ms">${charSVG(t, ["teal","violet","slate","pink","indigo","amber"][i], {size:72, seed:i*5})}</div>`).join("")}</div>
+      <div class="eyebrow">Archetype Draft</div><h2>${fromTeam ? "Your teams" : "Join your team"}</h2>
+      <p>Each team gets its own private space: only people with your team's link can see your cards, charter and report. <a href="about.html">What is this?</a></p>
+      ${err ? `<div class="flag" style="border:1px solid var(--danger)"><b>${esc(err)}</b></div>` : ""}</div>
+    ${mine.length ? `<div class="panel"><h3>Teams you're in</h3><div class="myteams">${mine.map(t => `<div class="myteam"><div><b>${esc(t.name)}</b> <span class="muted" style="font-size:12.5px">· ${esc((PACKS[t.pack] || PACKS.pm).name.split(" (")[0])}${t.role === "organizer" ? " · organizer" : ""}</span></div><div class="row">${curTeam && curTeam.id === t.id ? `<span class="chip">CURRENT</span>` : `<button class="btn small primary" data-goto="${esc(t.id)}">Open</button>`}</div></div>`).join("")}</div>
+      ${fromTeam && curTeam ? `<div class="row" style="margin-top:6px"><button class="btn small ghost" id="stBack">Back to ${esc(curTeam.name)}</button><button class="btn small ghost" id="stLeave">Leave ${esc(curTeam.name)}</button></div><div id="leaveConfirm"></div>` : ""}</div>` : ""}
+    <div class="start-grid">
+      <div class="panel"><h3>Join a team</h3><p class="muted" style="font-size:13.5px">Paste the invite link or code your organizer sent you.</p>
+        <label class="f">Invite link or code<input type="text" id="joinCode" placeholder="https://…/?team=abc123defg45" autocomplete="off"></label>
+        <div class="row"><button class="btn primary" id="joinGo">Join team</button><span class="msg" id="joinMsg" role="status"></span></div></div>
+      <div class="panel"><h3>Start a new team</h3><p class="muted" style="font-size:13.5px">For organizers. You'll get an invite link to share and an organizer key for resetting your deck.</p>
+        <label class="f">Team name<input type="text" id="newName" maxlength="60" placeholder="e.g. West Region Sales"></label>
+        <label class="f">Questions for<select id="newPack">${Object.entries(PACKS).map(([k,p]) => `<option value="${k}" ${p.ready ? "" : "disabled"}>${esc(p.name)}${p.ready ? "" : " (coming soon)"}</option>`).join("")}</select></label>
+        <label class="f">Creator passphrase <small>Ask the site owner for it</small><input type="password" id="newPass" autocomplete="off"></label>
+        <div class="row"><button class="btn" id="createGo">Create team</button><span class="msg" id="createMsg" role="status"></span></div>
+        <div id="created"></div></div>
+    </div>`;
+  const reloadInto = () => { location.href = location.pathname; };
+  body.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => { teamsApi.switchTo(b.dataset.goto); reloadInto(); });
+  if ($("#stBack")) $("#stBack").onclick = () => reloadInto();
+  if ($("#stLeave")) $("#stLeave").onclick = () => {
+    const box = $("#leaveConfirm");
+    box.innerHTML = `<div class="banner warn" style="margin-top:8px"><span><b>Leave ${esc(curTeam.name)}?</b> This removes your card, votes, charter entry and name from that team. Your teammates keep theirs.</span><span class="row"><button class="btn danger small" id="leaveYes">Leave team</button><button class="btn ghost small" id="leaveNo">Cancel</button></span></div>`;
+    $("#leaveNo").onclick = () => box.innerHTML = "";
+    $("#leaveYes").onclick = async () => { try { await teamsApi.leave(); reloadInto(); } catch { box.innerHTML = `<p class="msg err">Couldn't leave the team. Try again.</p>`; } };
+  };
+  const join = async () => {
+    const m = $("#joinMsg"); m.className = "msg"; m.textContent = "Joining…";
+    try { await teamsApi.join($("#joinCode").value); reloadInto(); }
+    catch (e) { m.className = "msg err"; m.textContent = (e && e.message) || "Couldn't join. Check the link."; }
+  };
+  $("#joinGo").onclick = join; $("#joinCode").onkeydown = e => { if (e.key === "Enter") join(); };
+  $("#createGo").onclick = async () => {
+    const m = $("#createMsg"), name = ($("#newName").value || "").trim();
+    if (!name){ m.className = "msg err"; m.textContent = "Give the team a name."; $("#newName").focus(); return; }
+    m.className = "msg"; m.textContent = "Creating…"; $("#createGo").disabled = true;
+    try {
+      const r = await teamsApi.create($("#newPass").value, name, $("#newPack").value);
+      m.textContent = "";
+      $("#created").innerHTML = `<div class="keybox" style="margin-top:6px">
+        <b>${esc(name)} is ready. Save these now: the organizer key is shown only once.</b>
+        <span>Invite link for your team</span><code id="cInvite">${esc(r.inviteUrl)}</code><button class="btn small" id="cInviteCopy">Copy invite link</button>
+        <span>Organizer key (resets your team's deck)</span><code id="cKey">${esc(r.organizerKey)}</code><button class="btn small" id="cKeyCopy">Copy organizer key</button>
+        <button class="btn primary" id="cGo" style="margin-top:6px">Go to ${esc(name)}</button></div>`;
+      $("#cInviteCopy").onclick = e => copyText(r.inviteUrl, e.currentTarget);
+      $("#cKeyCopy").onclick = e => copyText(r.organizerKey, e.currentTarget);
+      $("#cGo").onclick = reloadInto;
+    } catch (e) { m.className = "msg err"; m.textContent = (e && e.message) || "Couldn't create the team."; $("#createGo").disabled = false; }
+  };
+}
+
 /* ---------- self-hosted (Supabase) extras ---------- */
 let myName = "";
 async function setupHosted(){
@@ -2178,7 +2279,7 @@ async function renderReport(){
   let pn = 1; const P = () => pn++;
 
   const cover = `<section class="rep-page rep-cover">
-    <div class="eyebrow">Archetype Draft · Team report</div>
+    <div class="eyebrow">Archetype Draft · ${esc(curTeam ? curTeam.name : "Team report")}</div>
     <div class="rep-title">${esc(t.name)}</div>
     <p class="rep-line">${esc(t.line)}${t.sub ? ` Built ${esc(t.sub)}.` : ""}</p>
     <div class="rep-lineup">${x.ids.map(id => `<div>${charSVG(x.cc[id].type, x.cc[id].color, {size:72, seed:hash(id)})}<span>${esc(firstName(ps,id))}</span></div>`).join("")}</div>
@@ -2283,7 +2384,12 @@ window.__archetypeDraft = {TRAIT_ITEMS, scoreTraits, statsFromTraits, combine, c
 (async () => {
   const C = window.claude;
   if (!C || !C.use){ setStatus("Team deck offline · drafts save in this browser", false); return; }
-  [db, user] = await Promise.all([C.use("db"), C.use("user")]);
+  [db, user, teamsApi] = await Promise.all([C.use("db"), C.use("user"), C.use("teams")]);
+  if (teamsApi){
+    try { curTeam = await teamsApi.ready(); } catch { setStatus("Couldn't sign you in · reload to retry", false); return; }
+    if (!curTeam){ showStart(); return; }
+    renderTeamBar();
+  }
   if (user){ try { myId = await user.id(); amOwner = await user.isOwner(); } catch {} }
   if (!db){ setStatus("Team deck offline · drafts save in this browser", false); return; }
   if (!myId) setStatus("Couldn't sign you in · reload to retry", false);
@@ -2294,10 +2400,10 @@ window.__archetypeDraft = {TRAIT_ITEMS, scoreTraits, statsFromTraits, combine, c
     cards = {}; snap.docs.forEach(d => { if (d.exists) cards[d.id] = clean(d.data()); });
     if (!snap.metadata.fromCache){ clearTimeout(timer); if (myId) setStatus(`Live · ${snap.size} card${snap.size===1?"":"s"} in the deck`, true); }
     if (myId && cards[myId]){
-      if (!dirty && !store.get("ad-loaded-" + myId)){
+      if (!dirty && !store.get("ad-loaded-" + teamTag() + myId)){
         const keep = {answers: draft.answers, scores: draft.scores};
         draft = Object.assign(blank(), cards[myId], keep, {typePicked:true, colorPicked:true});
-        store.set("ad-loaded-" + myId, 1); save_local();
+        store.set("ad-loaded-" + teamTag() + myId, 1); save_local();
         if (step !== "q"){ step = "result"; renderQuiz(); }
       }
     }
