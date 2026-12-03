@@ -244,6 +244,36 @@
       lsSet(TEAM_KEY, row.team_id);
       return { code: row.join_code, organizerKey: row.organizer_key, inviteUrl: inviteUrl(row.join_code) };
     },
+    // Directory of listed teams (names, packs, member counts; never cards or codes).
+    directory: async function () {
+      await boot();
+      var res = await sb.rpc("list_teams");
+      if (res.error) throw mapErr(res.error);
+      return res.data || [];
+    },
+    joinWithPin: async function (teamId, pin) {
+      await boot();
+      var res = await sb.rpc("join_team_with_pin", { t: teamId, pin: String(pin || "") });
+      if (res.error) throw { code: "invalid_argument", message: /invite link only/i.test(res.error.message) ? "This team joins by invite link only. Ask its organizer for the link." : /pin/i.test(res.error.message) ? "That PIN isn't right. Check it with your organizer." : "Couldn't join that team. Try again." };
+      lsSet(TEAM_KEY, res.data[0].team_id);
+    },
+    createOpen: async function (name, pack, pin) {
+      await boot();
+      var res = await sb.rpc("create_team_open", { team_name: String(name || "").trim().slice(0, 60), team_pack: pack, pin: String(pin || "") });
+      if (res.error) {
+        var m = res.error.message || "";
+        throw { code: "invalid_argument", message: /taken/.test(m) ? "A team with that name already exists. Pick it from the list, or choose another name." : /pin/.test(m) ? "Choose a PIN of at least 6 characters." : /limit/.test(m) ? "You've already created 5 teams." : /name/.test(m) ? "Team names need 2 to 60 characters." : "Couldn't create the team. Try again." };
+      }
+      var row = res.data && res.data[0];
+      lsSet(TEAM_KEY, row.team_id);
+      return { code: row.join_code, organizerKey: row.organizer_key, inviteUrl: inviteUrl(row.join_code) };
+    },
+    setPin: async function (pin) {
+      await boot(); var t = needTeam();
+      var res = await sb.rpc("set_team_pin", { t: t, pin: String(pin || "") });
+      if (res.error) throw { code: "invalid_argument", message: "Choose a PIN of at least 6 characters." };
+      return !!res.data;
+    },
     switchTo: function (id) { if (UUID.test(id)) lsSet(TEAM_KEY, id); },
     leave: async function () {
       await boot(); var t = needTeam();

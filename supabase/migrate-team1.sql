@@ -7,7 +7,7 @@
 do $$
 declare t uuid; c text; h text;
 begin
-  if exists (select 1 from public.teams where name = 'Our PM team') then
+  if exists (select 1 from public.teams where name in ('Our PM team', 'Workforce Intelligence PMs')) then
     raise notice 'Team #1 already exists; nothing to do.';
     return;
   end if;

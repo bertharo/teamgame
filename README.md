@@ -63,10 +63,10 @@ Then open http://localhost:4567. With an empty `config.js` the game runs offline
 Every team gets a private space with its own invite link and organizer key. Players only ever see teams they've joined.
 
 - **Set up:** run `supabase/teams.sql` once (it adds new tables and leaves the original ones alone). To bring the original single-team deck across, run `supabase/migrate-team1.sql` once; it copies the data into "Our PM team" and prints its join code. Existing players keep their identity and land in that team automatically.
-- **Create a team:** on the start screen (or Switch or join team), enter a name, a question pack and the site's creator passphrase (the organizer passphrase stored in `app_secret`). You get an invite link to share and a one-time organizer key.
-- **Join a team:** open the invite link (`/?team=CODE`) or paste it on the start screen.
-- **Organizer:** Reset all cards asks for that team's organizer key and only affects that team.
-- **Packs:** Product management is available; Go-to-market and Nursing are coming.
+- **Directory:** run `supabase/teams-directory.sql` too. People pick their team from a list of names (never cards) and enter the team's PIN, or use the team's invite link.
+- **Create a team:** anyone can, from the start screen: a name, a question pack and a PIN of 6+ characters. They become its organizer and get an invite link plus a one-time organizer key. Names are unique; each person can create up to 5 teams.
+- **Organizers** can set or change their team's PIN from the team bar (**Set join PIN**). Reset all cards asks for that team's organizer key and only affects that team.
+- **Packs:** Product management, Go-to-market and Nursing. Packs change wording only (situations, scenarios, playbook, class flavor, tips); every option scores the same classes, so the calibrated scoring holds across packs. The Nursing pack states it is not a clinical competency or performance assessment.
 
 ## How the scoring works
 

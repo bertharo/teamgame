@@ -542,7 +542,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="eyebrow">PM team · character creation</div>
+      <div class="eyebrow" id="packEyebrow">PM team · character creation</div>
       <h1>Archetype Draft</h1>
       <p class="sub">Answer 17 quick questions about how you work, pick your character, and join the team deck. Once everyone's in, the Team charter turns the cards into one picture of the team and the rules you'll work by. <a href="about.html">What is this?</a></p>
     </div>
@@ -762,6 +762,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="supabase-adapter.js"></script>
+<script src="packs.js"></script>
 <script>
 (() => {
 const DOMAINS = {
@@ -1251,8 +1252,8 @@ function renderQuiz(reveal){
     quiz.innerHTML = `<div class="quiz-intro">
       <div class="lineup" aria-hidden="true">${line.map((t,i) => `<div style="animation-delay:${i*70}ms">${charSVG(t, cols[i], {size:78, seed:i*7})}</div>`).join("")}</div>
       <div class="eyebrow">Two rounds · about 7 minutes</div>
-      <h2>Which PM archetype are you?</h2>
-      <p><b>Round 1:</b> ${QS.length} situations every product manager has been in. Pick what you'd <b>actually</b> do, not what you think you should do.<br><b>Round 2:</b> roll your stats with ${TRAIT_ITEMS.length} quick statements from a research-validated personality measure.</p>
+      <h2>Which ${esc(PACK.roleShort)} archetype are you?</h2>${PACK.note ? `<div class="flag">${esc(PACK.note)}</div>` : ""}
+      <p><b>Round 1:</b> ${QS.length} ${esc(PACK.situations)}. Pick what you'd <b>actually</b> do, not what you think you should do.<br><b>Round 2:</b> roll your stats with ${TRAIT_ITEMS.length} quick statements from a research-validated personality measure.</p>
       <ul><li>Round 1 finds your class. Round 2 measures your four stats so they can be compared fairly across the team.</li><li>If two classes are nearly tied, we say so instead of guessing.</li><li>Nothing here feeds into reviews. It's a conversation starter, not a diagnosis.</li></ul>
       <div class="row">
         <button class="btn primary" id="qStart">${n && !done ? `Resume at question ${firstOpen()+1}` : done ? "Retake the questionnaire" : "Start the questionnaire"}</button>
@@ -1576,7 +1577,7 @@ $("#resetDeckBtn").onclick = () => {
 /* ---------- team spaces (hosted) ---------- */
 let teamsApi = null, curTeam = null;
 const teamTag = () => curTeam ? curTeam.id + ":" : "";
-const PACKS = {pm:{name:"Product management", ready:true}, gtm:{name:"Go-to-market (sales, marketing, CS)", ready:false}, nursing:{name:"Nursing and clinical teams", ready:false}};
+const PACKS = {pm:{name:"Product management", ready:true}, gtm:{name:"Go-to-market (sales, marketing, CS)", ready:true}, nursing:{name:"Nursing and clinical teams", ready:true}};
 function copyText(txt, btn){
   const done = ok => { if (!btn) return; const o = btn.textContent; btn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(() => btn.textContent = o, 1600); };
   try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch { done(false); }
@@ -1585,11 +1586,22 @@ function renderTeamBar(){
   const b = $("#teamBar"); if (!curTeam){ b.hidden = true; return; }
   b.hidden = false;
   b.innerHTML = `<span class="eyebrow">Team</span><span class="tn">${esc(curTeam.name)}</span><span class="chip">${esc((PACKS[curTeam.pack] || PACKS.pm).name.split(" (")[0])}</span>${curTeam.role === "organizer" ? `<span class="chip lead">ORGANIZER</span>` : ""}<span class="grow"></span>
-    <button class="btn small" id="tbInvite">Copy invite link</button><button class="btn small ghost" id="tbSwitch">Switch or join team</button>`;
+    ${curTeam.role === "organizer" && teamsApi.setPin ? `<button class="btn small ghost" id="tbPin">Set join PIN</button>` : ""}<button class="btn small" id="tbInvite">Copy invite link</button><button class="btn small ghost" id="tbSwitch">Switch or join team</button><div id="tbPinBox" style="flex-basis:100%" hidden></div>`;
   const je = teamsApi && teamsApi.joinError ? teamsApi.joinError() : "";
   if (je) b.insertAdjacentHTML("afterbegin", `<div class="flag" style="flex-basis:100%;border:1px solid var(--danger)"><b>${esc(je)}</b> You're still in ${esc(curTeam.name)}.</div>`);
   $("#tbInvite").onclick = e => copyText(curTeam.inviteUrl, e.currentTarget);
   $("#tbSwitch").onclick = () => showStart(true);
+  if ($("#tbPin")) $("#tbPin").onclick = () => {
+    const box = $("#tbPinBox"); box.hidden = false;
+    box.innerHTML = `<div class="row"><span class="muted" style="font-size:13px">Teammates enter this PIN to join ${esc(curTeam.name)} from the team list.</span><input type="text" id="tbPinIn" maxlength="40" placeholder="At least 6 characters" autocomplete="off" style="max-width:200px" aria-label="New join PIN"><button class="btn small primary" id="tbPinGo">Save PIN</button><button class="btn small ghost" id="tbPinNo">Cancel</button><span class="msg" id="tbPinMsg" role="status"></span></div>`;
+    $("#tbPinNo").onclick = () => { box.hidden = true; box.innerHTML = ""; };
+    $("#tbPinGo").onclick = async () => {
+      const v = ($("#tbPinIn").value || "").trim(), m = $("#tbPinMsg");
+      if (v.length < 6){ m.className = "msg err"; m.textContent = "At least 6 characters."; return; }
+      try { await teamsApi.setPin(v); m.className = "msg ok"; m.textContent = `Saved. Share ${v} with your team.`; } catch (e) { m.className = "msg err"; m.textContent = (e && e.message) || "Couldn't save the PIN."; }
+    };
+    $("#tbPinIn").focus();
+  };
 }
 function showStart(fromTeam){
   ["#teamBar","nav.tabs"].forEach(sel => { const el = $(sel); if (el) el.hidden = true; });
@@ -1599,23 +1611,30 @@ function showStart(fromTeam){
 }
 async function renderStart(fromTeam){
   const body = $("#startBody"), err = teamsApi && teamsApi.joinError ? teamsApi.joinError() : "";
-  let mine = []; try { mine = await teamsApi.list(); } catch {}
+  let mine = [], dir = [];
+  try { [mine, dir] = await Promise.all([teamsApi.list(), teamsApi.directory ? teamsApi.directory() : []]); } catch {}
+  const others = dir.filter(t => !t.is_member);
+  const packName = k => (PACKS[k] || PACKS.pm).name.split(" (")[0];
   body.innerHTML = `
     <div class="quiz-intro"><div class="lineup" aria-hidden="true">${["explorer","bear","robot","unicorn","owl","penguin"].map((t,i) => `<div style="animation-delay:${i*60}ms">${charSVG(t, ["teal","violet","slate","pink","indigo","amber"][i], {size:72, seed:i*5})}</div>`).join("")}</div>
-      <div class="eyebrow">Archetype Draft</div><h2>${fromTeam ? "Your teams" : "Join your team"}</h2>
-      <p>Each team gets its own private space: only people with your team's link can see your cards, charter and report. <a href="about.html">What is this?</a></p>
+      <div class="eyebrow">Archetype Draft</div><h2>${fromTeam ? "Your teams" : "Pick your team, or start one"}</h2>
+      <p>Every team has its own private space: only its members see its cards, charter and report. <a href="about.html">What is this?</a></p>
       ${err ? `<div class="flag" style="border:1px solid var(--danger)"><b>${esc(err)}</b></div>` : ""}</div>
-    ${mine.length ? `<div class="panel"><h3>Teams you're in</h3><div class="myteams">${mine.map(t => `<div class="myteam"><div><b>${esc(t.name)}</b> <span class="muted" style="font-size:12.5px">· ${esc((PACKS[t.pack] || PACKS.pm).name.split(" (")[0])}${t.role === "organizer" ? " · organizer" : ""}</span></div><div class="row">${curTeam && curTeam.id === t.id ? `<span class="chip">CURRENT</span>` : `<button class="btn small primary" data-goto="${esc(t.id)}">Open</button>`}</div></div>`).join("")}</div>
+    ${mine.length ? `<div class="panel"><h3>Teams you're in</h3><div class="myteams">${mine.map(t => `<div class="myteam"><div><b>${esc(t.name)}</b> <span class="muted" style="font-size:12.5px">· ${esc(packName(t.pack))}${t.role === "organizer" ? " · organizer" : ""}</span></div><div class="row">${curTeam && curTeam.id === t.id ? `<span class="chip">CURRENT</span>` : `<button class="btn small primary" data-goto="${esc(t.id)}">Open</button>`}</div></div>`).join("")}</div>
       ${fromTeam && curTeam ? `<div class="row" style="margin-top:6px"><button class="btn small ghost" id="stBack">Back to ${esc(curTeam.name)}</button><button class="btn small ghost" id="stLeave">Leave ${esc(curTeam.name)}</button></div><div id="leaveConfirm"></div>` : ""}</div>` : ""}
     <div class="start-grid">
-      <div class="panel"><h3>Join a team</h3><p class="muted" style="font-size:13.5px">Paste the invite link or code your organizer sent you.</p>
-        <label class="f">Invite link or code<input type="text" id="joinCode" placeholder="https://…/?team=abc123defg45" autocomplete="off"></label>
-        <div class="row"><button class="btn primary" id="joinGo">Join team</button><span class="msg" id="joinMsg" role="status"></span></div></div>
-      <div class="panel"><h3>Start a new team</h3><p class="muted" style="font-size:13.5px">For organizers. You'll get an invite link to share and an organizer key for resetting your deck.</p>
+      <div class="panel"><h3>Find your team</h3>
+        ${others.length ? `<label class="f">Search<input type="text" id="dirSearch" placeholder="Type your team's name" autocomplete="off"></label>
+        <div class="myteams" id="dirList">${others.map(t => `<div class="myteam" data-name="${esc(t.name.toLowerCase())}"><div><b>${esc(t.name)}</b> <span class="muted" style="font-size:12.5px">· ${esc(packName(t.pack))} · ${t.members} member${t.members === 1 ? "" : "s"}</span><div class="pinrow" hidden></div></div><div class="row">${t.has_pin ? `<button class="btn small" data-join="${esc(t.team_id)}">Join</button>` : `<span class="muted" style="font-size:12px">Invite link only</span>`}</div></div>`).join("")}</div>`
+        : `<p class="muted" style="font-size:13.5px">${dir.length ? "You're already in every listed team." : "No teams yet. Start the first one."}</p>`}
+        <details style="margin-top:6px"><summary class="muted" style="font-size:13px;cursor:pointer">Have an invite link instead?</summary>
+          <div class="row" style="margin-top:8px"><input type="text" id="joinCode" placeholder="Paste the invite link or code" autocomplete="off" style="flex:1 1 200px"><button class="btn small primary" id="joinGo">Join</button></div>
+          <span class="msg" id="joinMsg" role="status"></span></details></div>
+      <div class="panel"><h3>Start a new team</h3><p class="muted" style="font-size:13.5px">You'll be its organizer. Share the PIN (or the invite link) with your team so they can join.</p>
         <label class="f">Team name<input type="text" id="newName" maxlength="60" placeholder="e.g. West Region Sales"></label>
         <label class="f">Questions for<select id="newPack">${Object.entries(PACKS).map(([k,p]) => `<option value="${k}" ${p.ready ? "" : "disabled"}>${esc(p.name)}${p.ready ? "" : " (coming soon)"}</option>`).join("")}</select></label>
-        <label class="f">Creator passphrase <small>Ask the site owner for it</small><input type="password" id="newPass" autocomplete="off"></label>
-        <div class="row"><button class="btn" id="createGo">Create team</button><span class="msg" id="createMsg" role="status"></span></div>
+        <label class="f">Team PIN <small>At least 6 characters. Teammates enter it to join from the list.</small><input type="text" id="newPin" maxlength="40" autocomplete="off" placeholder="e.g. huddle42"></label>
+        <div class="row"><button class="btn primary" id="createGo">Create team</button><span class="msg" id="createMsg" role="status"></span></div>
         <div id="created"></div></div>
     </div>`;
   const reloadInto = () => { location.href = location.pathname; };
@@ -1627,6 +1646,17 @@ async function renderStart(fromTeam){
     $("#leaveNo").onclick = () => box.innerHTML = "";
     $("#leaveYes").onclick = async () => { try { await teamsApi.leave(); reloadInto(); } catch { box.innerHTML = `<p class="msg err">Couldn't leave the team. Try again.</p>`; } };
   };
+  if ($("#dirSearch")) $("#dirSearch").oninput = e => { const q = e.target.value.trim().toLowerCase(); body.querySelectorAll("#dirList .myteam").forEach(r => r.hidden = q && !r.dataset.name.includes(q)); };
+  body.querySelectorAll("[data-join]").forEach(b => b.onclick = () => {
+    const row = b.closest(".myteam").querySelector(".pinrow"); row.hidden = false;
+    row.innerHTML = `<div class="row" style="margin-top:8px"><input type="text" class="pinIn" placeholder="Team PIN" autocomplete="off" style="max-width:170px" aria-label="Team PIN"><button class="btn small primary pinGo">Join team</button></div><span class="msg pinMsg" role="status"></span>`;
+    const inp = row.querySelector(".pinIn"), msg = row.querySelector(".pinMsg"), go = async () => {
+      msg.className = "msg pinMsg"; msg.textContent = "Joining…";
+      try { await teamsApi.joinWithPin(b.dataset.join, inp.value); reloadInto(); }
+      catch (e) { msg.className = "msg err pinMsg"; msg.textContent = (e && e.message) || "Couldn't join."; inp.select(); }
+    };
+    row.querySelector(".pinGo").onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); }; inp.focus();
+  });
   const join = async () => {
     const m = $("#joinMsg"); m.className = "msg"; m.textContent = "Joining…";
     try { await teamsApi.join($("#joinCode").value); reloadInto(); }
@@ -1634,16 +1664,17 @@ async function renderStart(fromTeam){
   };
   $("#joinGo").onclick = join; $("#joinCode").onkeydown = e => { if (e.key === "Enter") join(); };
   $("#createGo").onclick = async () => {
-    const m = $("#createMsg"), name = ($("#newName").value || "").trim();
+    const m = $("#createMsg"), name = ($("#newName").value || "").trim(), pin = ($("#newPin").value || "").trim();
     if (!name){ m.className = "msg err"; m.textContent = "Give the team a name."; $("#newName").focus(); return; }
+    if (pin.length < 6){ m.className = "msg err"; m.textContent = "Choose a PIN of at least 6 characters."; $("#newPin").focus(); return; }
     m.className = "msg"; m.textContent = "Creating…"; $("#createGo").disabled = true;
     try {
-      const r = await teamsApi.create($("#newPass").value, name, $("#newPack").value);
+      const r = await teamsApi.createOpen(name, $("#newPack").value, pin);
       m.textContent = "";
       $("#created").innerHTML = `<div class="keybox" style="margin-top:6px">
-        <b>${esc(name)} is ready. Save these now: the organizer key is shown only once.</b>
-        <span>Invite link for your team</span><code id="cInvite">${esc(r.inviteUrl)}</code><button class="btn small" id="cInviteCopy">Copy invite link</button>
-        <span>Organizer key (resets your team's deck)</span><code id="cKey">${esc(r.organizerKey)}</code><button class="btn small" id="cKeyCopy">Copy organizer key</button>
+        <b>${esc(name)} is ready.</b>
+        <span>Teammates can pick <b>${esc(name)}</b> from the list and enter the PIN <b>${esc(pin)}</b>, or use this invite link:</span><code>${esc(r.inviteUrl)}</code><button class="btn small" id="cInviteCopy">Copy invite link</button>
+        <span>Organizer key (resets your team's deck). <b>Save it now: it's shown only once.</b></span><code>${esc(r.organizerKey)}</code><button class="btn small" id="cKeyCopy">Copy organizer key</button>
         <button class="btn primary" id="cGo" style="margin-top:6px">Go to ${esc(name)}</button></div>`;
       $("#cInviteCopy").onclick = e => copyText(r.inviteUrl, e.currentTarget);
       $("#cKeyCopy").onclick = e => copyText(r.organizerKey, e.currentTarget);
@@ -1933,7 +1964,7 @@ const SECOND_LINE = {strategize:"with a strategist's eye", execute:"with a build
 const LEAD_ADVICE = {
   strategize:"The team is thinnest on Strategize, so it needs you to supply the “why” and the direction. Goleman's Visionary style fits.",
   execute:"The team is thinnest on Execute, so it needs structure from you: clear priorities, owners and dates. Use Pacesetting sparingly; it drains climate.",
-  influence:"The team is thinnest on Influence, so be its megaphone. Sponsor its work upward and coach people through exec reviews.",
+  influence:"The team is thinnest on Influence, so be its megaphone. Sponsor its work upward and coach people through high-stakes presentations.",
   connect:"The team is thinnest on Connect, so invest in climate yourself. Affiliative and Coaching styles help most here.",
 };
 const SITUATIONS = [
@@ -2054,7 +2085,7 @@ function compassSVG(x, ps, animate){
   const vert = x.low === "strategize" || x.low === "execute";
   const bt = [cx + Math.cos(lowAng)*(R*.7) + (vert ? 46 : 0), cy + Math.sin(lowAng)*(R*.7) + (vert ? 4 : 22)];
   const ccx = cx + ((x.avg.influence - x.avg.connect) / 20) * R * 1.9, ccy = cy + ((x.avg.execute - x.avg.strategize) / 20) * R * 1.9;
-  const labels = {strategize:[cx, cy - R - 30, "Thinking & direction"], influence:[cx + R + 62, cy - 2, "Persuading & selling"], execute:[cx, cy + R + 28, "Shipping & follow-through"], connect:[cx - R - 62, cy - 2, "Trust & relationships"]};
+  const labels = {strategize:[cx, cy - R - 30, "Thinking & direction"], influence:[cx + R + 62, cy - 2, "Persuading & rallying"], execute:[cx, cy + R + 28, "Getting things done"], connect:[cx - R - 62, cy - 2, "Trust & relationships"]};
   return `<svg class="compass${animate ? "" : " still"}" viewBox="-80 -20 ${W+160} ${H+40}" role="img" aria-label="Team compass: each person placed by their four strength stats. Thinnest domain is ${DOMAINS[x.low].label}.">
     ${[1, .66, .33].map(f => `<circle class="ring" cx="${cx}" cy="${cy}" r="${R*f}"/>`).join("")}
     <line class="spoke" x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}"/><line class="spoke" x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}"/>
@@ -2376,6 +2407,49 @@ function rerenderLive(){
 }
 
 /* ---------- boot ---------- */
+/* ---------- question packs ---------- */
+// PM is built in; other packs (packs.js) swap wording only. Option order matches PM, so scoring is identical.
+const PM_BASE = {
+  qs: QS.map(q => [q.q, q.o.map(o => o[0])]), bosses: BOSSES.map(b => ({...b})), plays: SITUATIONS.map(x => ({t:x.t, d:x.d})),
+  arch: Object.fromEntries(ARCH.map(a => [a.id, {name:a.name, tag:a.tag, power:a.power, kryp:a.kryp, stressDesc:a.stressDesc}])),
+  work: Object.fromEntries(Object.entries(WORK).map(([k,v]) => [k, JSON.parse(JSON.stringify(v))])), domAct: {...DOM_ACT}, starter: STARTERS[4],
+  rules: Object.fromEntries(RULES.map(r => [r.id, r.text])),
+  sample: Object.fromEntries(Object.entries(SAMPLE).map(([k,v]) => [k, [v.title, v.superpower, v.kryptonite, v.move, v.powerup]])),
+  samplePromise: Object.fromEntries(Object.entries(SAMPLE_CHARTER).map(([k,v]) => [k, [v.promise, v.ask]])),
+};
+const PM_COPY = {id:"pm", label:"PM team", roleShort:"PM", situations:"situations every product manager has been in", note:""};
+let PACK = PM_COPY;
+function applyPack(id){
+  const P = (window.ARCHETYPE_PACKS || {})[id];
+  const src = P && P.qs && P.qs.length === PM_BASE.qs.length ? P : null;
+  const qs = src ? src.qs : PM_BASE.qs;
+  QS.forEach((q, i) => { q.q = qs[i][0]; q.o.forEach((o, j) => { o[0] = qs[i][1][j]; }); });
+  BOSSES.splice(0, BOSSES.length, ...(src && src.bosses ? src.bosses : PM_BASE.bosses).map(b => ({...b})));
+  SITUATIONS.forEach((x, i) => { const p = (src && src.plays && src.plays[i]) || PM_BASE.plays[i]; x.t = p.t; x.d = p.d; });
+  ARCH.forEach(a => Object.assign(a, PM_BASE.arch[a.id], (src && src.arch && src.arch[a.id]) || {}));
+  Object.keys(WORK).forEach(k => Object.assign(WORK[k], JSON.parse(JSON.stringify(PM_BASE.work[k])), (src && src.work && src.work[k]) || {}));
+  Object.assign(DOM_ACT, PM_BASE.domAct, (src && src.domAct) || {});
+  STARTERS[4] = (src && src.starter) || PM_BASE.starter;
+  RULES.forEach(r => { r.text = (src && src.rules && src.rules[r.id]) || PM_BASE.rules[r.id]; });
+  SG.away.fix = RULES.find(r => r.id === "stress-away").text; SG.against.fix = RULES.find(r => r.id === "stress-against").text; SG.toward.fix = RULES.find(r => r.id === "stress-toward").text;
+  Object.entries(SAMPLE).forEach(([k, v]) => {
+    const f = (src && src.sample && src.sample[k]) || PM_BASE.sample[k];
+    Object.assign(v, {title:f[0], superpower:f[1], kryptonite:f[2], move:f[3], powerup:f[4], stressDesc:A[v.primary].stressDesc});
+    const pr = (src && src.samplePromise && src.samplePromise[k]) || PM_BASE.samplePromise[k];
+    Object.assign(SAMPLE_CHARTER[k], {promise:pr[0], ask:pr[1]});
+  });
+  PACK = src ? {id, label:src.label, roleShort:src.roleShort, situations:src.situations, note:src.note || ""} : PM_COPY;
+  const eb = document.getElementById("packEyebrow"); if (eb) eb.textContent = `${PACK.label === "PM team" ? "PM team" : PACK.label + " team"} · character creation`;
+  // Drafts keep the label the player saw; cards re-read names from ARCH, so nothing else needs migrating.
+}
+function reapplyPackUI(){
+  renderBoss(); buildGuide();
+  if (step === "result") syncForm(); else renderQuiz();
+  const v = location.hash.slice(1);
+  if (v === "deck") renderDeck(); else if (v === "guess") renderGuess(); else if (v === "battle") renderParty(); else if (v === "each") renderEach(); else if (v === "charter") renderCharter(); else if (v === "report") renderReport();
+}
+applyPack(store.get("ad-pack") || "pm");
+
 buildForge(); buildBattle(); buildGuide();
 step = answeredCount() >= TOTAL_Q || (draft.scores && sjtDone() >= QS.length) ? "result" : "intro";
 renderQuiz(); route();
@@ -2389,6 +2463,8 @@ window.__archetypeDraft = {TRAIT_ITEMS, scoreTraits, statsFromTraits, combine, c
     try { curTeam = await teamsApi.ready(); } catch { setStatus("Couldn't sign you in · reload to retry", false); return; }
     if (!curTeam){ showStart(); return; }
     renderTeamBar();
+    if ((curTeam.pack || "pm") !== PACK.id){ applyPack(curTeam.pack || "pm"); store.set("ad-pack", curTeam.pack || "pm"); reapplyPackUI(); }
+    else store.set("ad-pack", curTeam.pack || "pm");
   }
   if (user){ try { myId = await user.id(); amOwner = await user.isOwner(); } catch {} }
   if (!db){ setStatus("Team deck offline · drafts save in this browser", false); return; }
