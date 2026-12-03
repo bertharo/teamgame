@@ -544,7 +544,7 @@ svg.compass{display:block;width:100%;height:auto;overflow:visible}
     <div>
       <div class="eyebrow" id="packEyebrow">PM team · character creation</div>
       <h1>Archetype Draft</h1>
-      <p class="sub">Answer 17 quick questions about how you work, pick your character, and join the team deck. Once everyone's in, the Team charter turns the cards into one picture of the team and the rules you'll work by. <a href="about.html">What is this?</a></p>
+      <p class="sub">Answer two quick rounds about how you work, pick your character, and join the team deck. Once everyone's in, the Team charter turns the cards into one picture of the team and the rules you'll work by. <a href="about.html">What is this?</a></p>
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting to the team deck…</span></div>
   </header>
@@ -1577,7 +1577,7 @@ $("#resetDeckBtn").onclick = () => {
 /* ---------- team spaces (hosted) ---------- */
 let teamsApi = null, curTeam = null;
 const teamTag = () => curTeam ? curTeam.id + ":" : "";
-const PACKS = {pm:{name:"Product management", ready:true}, gtm:{name:"Go-to-market (sales, marketing, CS)", ready:true}, nursing:{name:"Nursing and clinical teams", ready:true}};
+const PACKS = {pm:{name:"Product management", ready:true}, gtm:{name:"Go-to-market (sales, marketing, CS)", ready:true}, nursing:{name:"Labor & delivery nursing", ready:true}};
 function copyText(txt, btn){
   const done = ok => { if (!btn) return; const o = btn.textContent; btn.textContent = ok ? "Copied" : "Select and copy"; setTimeout(() => btn.textContent = o, 1600); };
   try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch { done(false); }
